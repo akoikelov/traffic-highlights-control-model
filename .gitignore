@@ -17,3 +17,6 @@ stage3/sumo/tls.add.xml
 
 stage4/sumo/trip_*.xml
 stage5/sumo/
+stage6/sumo/trip_*.xml
+stage6/sumo/d_*.rou.xml
+stage6/sumo/flows.xml

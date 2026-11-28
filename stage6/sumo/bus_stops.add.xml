@@ -1,0 +1,20 @@
+<additional>
+    <busStop id="stop_237" lane="-272021674#3_0" startPos="31.9" endPos="51.9" name="1000 мелочей (ул. Гоголя)"/>
+    <busStop id="stop_238" lane="-82924465#1_0" startPos="23.9" endPos="43.9" name="Набережная (ул. Осмонкула)"/>
+    <busStop id="stop_239" lane="22774129#1_0" startPos="114.2" endPos="134.2" name="Центр семейной медицины №8"/>
+    <busStop id="stop_240" lane="22774129#6_0" startPos="132.1" endPos="152.1" name="м-н Восток-5"/>
+    <busStop id="stop_254" lane="64441664#1_0" startPos="137.4" endPos="157.4" name="Свердловская районная администрация"/>
+    <busStop id="stop_255" lane="64441664#5_0" startPos="215.2" endPos="235.2" name="м-н Восток-5"/>
+    <busStop id="stop_257" lane="272021672#0_0" startPos="37.7" endPos="57.7" name="Детский мир"/>
+    <busStop id="stop_326" lane="50434038#0_0" startPos="267.0" endPos="287.0" name="Академия Туризма"/>
+    <busStop id="stop_327" lane="50434038#8_0" startPos="166.6" endPos="186.6" name="Межевая"/>
+    <busStop id="stop_328" lane="50434038#16_0" startPos="65.8" endPos="85.8" name="ТЭЦ"/>
+    <busStop id="stop_329" lane="50434038#19_0" startPos="130.8" endPos="150.8" name="ТЭЦ-2"/>
+    <busStop id="stop_345" lane="207558887#0_0" startPos="118.5" endPos="138.5" name="ТЭЦ-2"/>
+    <busStop id="stop_346" lane="207558887#11_0" startPos="68.5" endPos="88.5" name="ТЭЦ"/>
+    <busStop id="stop_347" lane="207558887#20_0" startPos="147.1" endPos="167.1" name="Академия Туризма"/>
+    <busStop id="stop_1205" lane="1296319308#0_0" startPos="160.1" endPos="180.1" name="ЦУМ Айчурек"/>
+    <busStop id="stop_1245" lane="1245557769#0_0" startPos="51.5" endPos="71.5" name="Шабдан баатыра (ул. Лермонтова)"/>
+    <busStop id="stop_1413" lane="1443653172#0_0" startPos="0.0" endPos="20.0" name="Проспект Чуй"/>
+    <busStop id="stop_1424" lane="82924465#0_0" startPos="4.1" endPos="24.1" name="Проспект Чуй"/>
+</additional>
