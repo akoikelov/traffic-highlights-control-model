@@ -8,6 +8,7 @@ dependencies = [
     "eclipse-sumo>=1.28.0",
     "folium>=1.0.0",
     "geopandas>=1.2.0",
+    "gymnasium>=1.4.0",
     "huggingface-hub>=2.5.0",
     "ipykernel>=7.4.0",
     "jupyterlab>=4.6.6",
@@ -20,6 +21,7 @@ dependencies = [
     "pyarrow>=26.0.1",
     "requests>=2.34.2",
     "scikit-learn>=1.9.1",
+    "stable-baselines3>=2.9.2",
     "sumolib>=1.28.0",
     "traci>=1.28.0",
 ]

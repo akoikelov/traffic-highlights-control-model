@@ -23,7 +23,7 @@
 | 2 | Дорожная сеть в SUMO | ✅ | [`stage2/02_sumo_network.ipynb`](stage2/02_sumo_network.ipynb) |
 | 3 | Автобусы, поток машин и калибровка | ✅ | [`stage3/03_calibration.ipynb`](stage3/03_calibration.ipynb) |
 | 4 | Классические алгоритмы: Вебстер, actuated, Max-Pressure | ✅ | [`stage4/04_controllers.ipynb`](stage4/04_controllers.ipynb) |
-| 5 | Обучение с подкреплением (RL) | ⏳ | |
+| 5 | Обучение с подкреплением (RL) | ✅ | [`stage5/05_reinforcement_learning.ipynb`](stage5/05_reinforcement_learning.ipynb) |
 | 6 | Сравнение и выводы | ⏳ | |
 
 Ноутбуки написаны для новичков: каждый шаг объясняется простыми словами.
@@ -54,6 +54,12 @@
 - **Max-Pressure** (своя реализация через TraCI) лучший во всех сценариях: потери времени машин примерно на 20% меньше, чем у фиксированной программы 90 с.
 - **Вебстер** почти так же хорош в обычные часы и без датчиков, но проигрывает при росте трафика. **Actuated** с базовыми настройками слабый при плотном потоке.
 - Время автобусов почти не меняется: оно определяется остановками. Следующий шаг для автобусов это приоритет общественного транспорта.
+
+### Этап 5. Обучение с подкреплением
+
+- RL объясняется с нуля: игрушечный перекрёсток с Q-learning, потом DQN (Stable-Baselines3) на нашей модели SUMO, среда Gymnasium в [`stage5/traffic_env.py`](stage5/traffic_env.py).
+- Агент обучается около 7 минут. Он намного лучше фиксированного светофора 90 с и близок к Max-Pressure, но не лучше него (потери машин на 5–26% больше). На незнакомой загрузке +35% очереди на уровне Max-Pressure.
+- Агент выучил «короткий цикл»: переключать после минимального зелёного. Главный практический вывод для перекрёстка в том, что короткий цикл важнее сложного алгоритма.
 
 ## Установка
 
@@ -128,7 +134,13 @@ uv run sumo-gui -c sumo/peak.sumocfg --gui-settings-file sumo/gui-settings.xml
 ├── stage4/                         этап 4: сравнение алгоритмов
 │   ├── 04_controllers.ipynb
 │   ├── sumo/                       программы светофора для каждого алгоритма
-│   └── output/                     таблицы результатов
+│   ├── maxpressure.py, make_gif.py, watch_maxpressure.py
+│   └── output/                     таблицы результатов, GIF «90 с против Max-Pressure»
+├── stage5/                         этап 5: обучение с подкреплением
+│   ├── 05_reinforcement_learning.ipynb
+│   ├── traffic_env.py              перекрёсток как среда Gymnasium
+│   ├── models/                     обученный агент DQN
+│   └── output/                     кривая обучения, результаты экзамена
 ├── pyproject.toml                  зависимости (uv)
 └── uv.lock
 ```
@@ -142,4 +154,4 @@ uv run sumo-gui -c sumo/peak.sumocfg --gui-settings-file sumo/gui-settings.xml
 
 ## Стек
 
-Python 3.12, uv, pandas, scikit-learn, osmnx, folium, Hugging Face `datasets`, SUMO 1.28 (`sumolib`, `traci`), Optuna, matplotlib.
+Python 3.12, uv, pandas, scikit-learn, osmnx, folium, Hugging Face `datasets`, SUMO 1.28 (`sumolib`, `traci`), Optuna, Gymnasium, Stable-Baselines3 (PyTorch), matplotlib.

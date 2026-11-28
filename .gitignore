@@ -16,3 +16,4 @@ stage3/sumo/demand.rou.xml
 stage3/sumo/tls.add.xml
 
 stage4/sumo/trip_*.xml
+stage5/sumo/
