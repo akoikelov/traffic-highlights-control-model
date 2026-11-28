@@ -1,0 +1,14 @@
+<configuration>
+    <input>
+        <net-file value="../../stage2/sumo/area.net.xml"/>
+        <route-files value="offpeak.rou.xml"/>
+        <additional-files value="bus_stops.add.xml,tls_fixed_offpeak.add.xml"/>
+    </input>
+    <time>
+        <begin value="0"/>
+        <end value="4200"/>
+    </time>
+    <report>
+        <no-step-log value="true"/>
+    </report>
+</configuration>

@@ -1,0 +1,17 @@
+<configuration>
+    <input>
+        <net-file value="area.net.xml"/>
+        <route-files value="random.rou.xml"/>
+    </input>
+    <time>
+        <begin value="0"/>
+        <end value="4000"/>
+    </time>
+    <output>
+        <tripinfo-output value="tripinfo.xml"/>
+    </output>
+    <report>
+        <no-step-log value="true"/>
+        <duration-log.statistics value="true"/>
+    </report>
+</configuration>

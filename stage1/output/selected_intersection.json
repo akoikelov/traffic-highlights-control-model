@@ -1,0 +1,42 @@
+{
+  "junction_id": 217,
+  "lat": 42.875054,
+  "lng": 74.657816,
+  "streets": [
+    "Лермонтов көчөсү",
+    "Чүй проспекти"
+  ],
+  "bbox": {
+    "south": 42.870563,
+    "west": 74.651687,
+    "north": 42.879546,
+    "east": 74.663945
+  },
+  "routes": [
+    5,
+    35,
+    36,
+    48,
+    56,
+    105
+  ],
+  "passes_per_day": 206.3,
+  "delay_min_per_day": 156.6,
+  "delay_mean_s": 45.6,
+  "peak_hours_weekday": [
+    12,
+    17,
+    18
+  ],
+  "calm_hours_weekday": [
+    5,
+    6,
+    21
+  ],
+  "red_estimate_s_by_approach": {
+    "В": 54.0,
+    "З": 32.0,
+    "С": 36.0
+  },
+  "data_period": "2025-09-01..2025-09-19 (telematics)"
+}

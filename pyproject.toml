@@ -1,0 +1,25 @@
+[project]
+name = "traffic-highlights-control-model"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "datasets>=5.2.0",
+    "duckdb>=2.0.1",
+    "eclipse-sumo>=1.28.0",
+    "folium>=1.0.0",
+    "geopandas>=1.2.0",
+    "huggingface-hub>=2.5.0",
+    "ipykernel>=7.4.0",
+    "jupyterlab>=4.6.6",
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+    "optuna>=5.1.0",
+    "osmnx>=2.2.0",
+    "pandas>=3.1.1",
+    "polars>=2.2.0",
+    "pyarrow>=26.0.1",
+    "requests>=2.34.2",
+    "scikit-learn>=1.9.1",
+    "sumolib>=1.28.0",
+    "traci>=1.28.0",
+]
