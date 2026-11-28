@@ -1,0 +1,49 @@
+pyproject.toml
+  s_8ee6f81a7b1093::t_14eb6b94322357 1-25
+stage1/output/intersection_rating.csv
+  s_8ee6f81a7b1093::t_2f4575d889acde 1-112
+stage1/output/selected_hourly_delay.csv
+  s_8ee6f81a7b1093::t_aed328a6657200 1-41
+stage1/output/selected_intersection.json
+  s_8ee6f81a7b1093::t_dd03b387cd16c4 1-42
+stage1/output/selected_moves.csv
+  s_8ee6f81a7b1093::t_2c82148452e4a1 1-7
+stage1/output/top_intersections_map.html
+  s_8ee6f81a7b1093::t_2b667905722370 1-908
+stage2/02_sumo_network.ipynb
+  s_8ee6f81a7b1093::t_8cdf8e9e8bfe2d 1-2360
+stage2/output/network_info.json
+  s_8ee6f81a7b1093::t_d7d4fffedf389b 1-198
+stage2/sumo/area.net.xml
+  s_8ee6f81a7b1093::t_99dcef1eddcb40 1-1954
+stage2/sumo/area.osm.xml
+  s_8ee6f81a7b1093::t_7523149e8e6c39 1-3082
+stage2/sumo/area_clip.osm.xml
+  s_8ee6f81a7b1093::t_dea360fb117d99 1-1068
+stage2/sumo/gui-settings.xml
+  s_8ee6f81a7b1093::t_adc4b72abe4b3c 1-5
+stage2/sumo/test.sumocfg
+  s_8ee6f81a7b1093::t_101a99299a5038 1-17
+stage3/03_calibration.ipynb
+  s_8ee6f81a7b1093::t_75f1a505d3aca4 1-4127
+stage3/make_gif.py
+  s_8ee6f81a7b1093::t_f08ed4ff5611a4 1-102
+uv.lock
+  s_8ee6f81a7b1093::t_871957da731a3c 1-3335
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f2028c29d7b929259d33237be13c5068532b5719",
+  "prompts": {},
+  "sessions": {
+    "s_8ee6f81a7b1093": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8df565f3-8c11-4ca3-a9dc-9046ef321486",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Aikol Koikelov <aikol.koikelov@railsware.com>"
+    }
+  }
+}
