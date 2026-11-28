@@ -14,3 +14,5 @@ stage2/sumo/busy.rou.xml
 stage2/sumo/tripinfo.xml
 stage3/sumo/demand.rou.xml
 stage3/sumo/tls.add.xml
+
+stage4/sumo/trip_*.xml

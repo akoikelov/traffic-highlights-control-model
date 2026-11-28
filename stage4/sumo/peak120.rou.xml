@@ -1,0 +1,22 @@
+<routes>
+    <vType id="car" vClass="passenger" sigma="0.5"/>
+    <vType id="bus" vClass="bus" length="12" sigma="0.3" color="1,0.8,0"/>
+    <route id="r_В→З" edges="622875503#0 207558887#0 207558887#3 207558887#5"/>
+    <route id="r_В→С" edges="622875503#0 129850357#1 129850357#5 129850357#8 129850357#10 196081771"/>
+    <route id="r_З→В" edges="50434038#0 50434038#1 50434038#2 1245557769#0 487958743#5"/>
+    <route id="r_З→С" edges="50434038#0 50434038#1 50434038#2 129850357#1 129850357#5 129850357#8 129850357#10 196081771"/>
+    <route id="r_С→В" edges="-196081771 -129850357#11 -129850357#9 -129850357#7 -129850357#4 1245557769#0 487958743#5"/>
+    <route id="r_С→З" edges="-196081771 -129850357#11 -129850357#9 -129850357#7 -129850357#4 207558887#0 207558887#3 207558887#5"/>
+    <flow id="car_В→З" type="car" route="r_В→З" begin="0" end="4200" vehsPerHour="884" departLane="best" departSpeed="max"/>
+    <flow id="bus_В→З" type="bus" route="r_В→З" begin="0" end="4200" period="180.0" departLane="best"><stop busStop="stop_345" duration="20"/></flow>
+    <flow id="car_В→С" type="car" route="r_В→С" begin="0" end="4200" vehsPerHour="196" departLane="best" departSpeed="max"/>
+    <flow id="bus_В→С" type="bus" route="r_В→С" begin="0" end="4200" period="180.0" departLane="best"></flow>
+    <flow id="car_З→В" type="car" route="r_З→В" begin="0" end="4200" vehsPerHour="1192" departLane="best" departSpeed="max"/>
+    <flow id="bus_З→В" type="bus" route="r_З→В" begin="0" end="4200" period="180.0" departLane="best"><stop busStop="stop_329" duration="20"/><stop busStop="stop_1245" duration="20"/></flow>
+    <flow id="car_З→С" type="car" route="r_З→С" begin="0" end="4200" vehsPerHour="128" departLane="best" departSpeed="max"/>
+    <flow id="bus_З→С" type="bus" route="r_З→С" begin="0" end="4200" period="180.0" departLane="best"><stop busStop="stop_329" duration="20"/></flow>
+    <flow id="car_С→В" type="car" route="r_С→В" begin="0" end="4200" vehsPerHour="284" departLane="best" departSpeed="max"/>
+    <flow id="bus_С→В" type="bus" route="r_С→В" begin="0" end="4200" period="180.0" departLane="best"><stop busStop="stop_1245" duration="20"/></flow>
+    <flow id="car_С→З" type="car" route="r_С→З" begin="0" end="4200" vehsPerHour="616" departLane="best" departSpeed="max"/>
+    <flow id="bus_С→З" type="bus" route="r_С→З" begin="0" end="4200" period="180.0" departLane="best"><stop busStop="stop_345" duration="20"/></flow>
+</routes>
