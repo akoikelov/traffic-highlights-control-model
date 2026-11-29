@@ -23,3 +23,4 @@ stage6/sumo/flows.xml
 stage7/sumo/trip_*.xml
 stage6/sumo/gif_*.rou.xml
 stage6/sumo/ts_*.rou.xml
+stage7/sumo/watch_*

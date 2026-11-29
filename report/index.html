@@ -1,3 +1,4 @@
+<meta charset="utf-8">
 <title>Умный светофор на пр. Чуй</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -359,7 +360,8 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line);
 <script>
 (async function () {
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-  const D = await fetch("data.json").then(r => r.json());
+  // В локальной копии report.html данные встроены в страницу (window.REPORT_DATA), иначе загружаем файлы рядом
+  const D = window.REPORT_DATA || await fetch("data.json").then(r => r.json());
   let TS = null;
   const charts = {};
   const CTRL_COL = { "fixed_now": "--c1", "fixed_90": "--c2", "webster": "--c3", "actuated": "--c4", "maxpressure": "--c5" };
@@ -375,7 +377,15 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line);
       scales: { x: { ticks: { color: muted }, grid: { color: line } }, y: { ticks: { color: muted }, grid: { color: line }, beginAtZero: true } }
     }, extra);
   }
-  function make(id, cfg) { if (charts[id]) charts[id].destroy(); charts[id] = new Chart(document.getElementById(id), cfg); }
+  function make(id, cfg) {
+    const cv = document.getElementById(id);
+    if (!window.Chart) {             // библиотека графиков не загрузилась (нет интернета или CDN недоступен)
+      cv.parentElement.innerHTML = '<p class="caption">График не загрузился: для графиков нужен интернет (библиотека Chart.js грузится из cdnjs.cloudflare.com). Проверьте подключение и обновите страницу.</p>';
+      return;
+    }
+    if (charts[id]) charts[id].destroy();
+    charts[id] = new Chart(cv, cfg);
+  }
 
   // ---------- Факты в шапке ----------
   const s4 = D.stage4;
@@ -547,9 +557,14 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line);
   wire("data-ts", v => { tsCase = v; drawTS(); });
   wire("data-tsl", v => { tsLoad = v; drawTS(); });
 
-  function drawAll() { drawMap(); drawHourly(); drawCal(); draw4(); drawRL(); draw6(); draw7(); drawTS(); }
+  function drawAll() {   // каждый блок рисуется отдельно: ошибка в одном не ломает остальные
+    for (const f of [drawMap, drawHourly, drawCal, draw4, drawRL, draw6, draw7, drawTS]) {
+      try { f(); } catch (e) { console.error(f.name, e); }
+    }
+  }
   drawAll();
-  fetch("timespace.json").then(r => r.json()).then(d => { TS = d; drawTS(); });
+  if (window.REPORT_TS) { TS = window.REPORT_TS; drawTS(); }
+  else fetch("timespace.json").then(r => r.json()).then(d => { TS = d; drawTS(); });
   window.addEventListener("resize", () => drawTS());
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", drawAll);
   new MutationObserver(drawAll).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
