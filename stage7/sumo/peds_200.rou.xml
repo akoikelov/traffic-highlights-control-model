@@ -1,0 +1,26 @@
+<routes>
+    <personFlow id="ped0" begin="0" end="4200" personsPerHour="100" departPos="random">
+        <walk from="207558887#0" to="622875503#0" arrivalPos="random"/>
+    </personFlow>
+    <personFlow id="ped1" begin="0" end="4200" personsPerHour="100" departPos="random">
+        <walk from="622875503#0" to="207558887#0" arrivalPos="random"/>
+    </personFlow>
+    <personFlow id="ped2" begin="0" end="4200" personsPerHour="100" departPos="random">
+        <walk from="50434038#2" to="207558887#0" arrivalPos="random"/>
+    </personFlow>
+    <personFlow id="ped3" begin="0" end="4200" personsPerHour="100" departPos="random">
+        <walk from="207558887#0" to="50434038#2" arrivalPos="random"/>
+    </personFlow>
+    <personFlow id="ped4" begin="0" end="4200" personsPerHour="100" departPos="random">
+        <walk from="1245557769#0" to="622875503#0" arrivalPos="random"/>
+    </personFlow>
+    <personFlow id="ped5" begin="0" end="4200" personsPerHour="100" departPos="random">
+        <walk from="622875503#0" to="1245557769#0" arrivalPos="random"/>
+    </personFlow>
+    <personFlow id="ped6" begin="0" end="4200" personsPerHour="100" departPos="random">
+        <walk from="-129850357#4" to="1245557769#0" arrivalPos="random"/>
+    </personFlow>
+    <personFlow id="ped7" begin="0" end="4200" personsPerHour="100" departPos="random">
+        <walk from="1245557769#0" to="-129850357#4" arrivalPos="random"/>
+    </personFlow>
+</routes>

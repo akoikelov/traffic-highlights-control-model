@@ -1,0 +1,5 @@
+<additional>
+    <busStop id="stop_329" lane="50434038#2_1" startPos="130.8" endPos="150.8" name="ТЭЦ-2"/>
+    <busStop id="stop_345" lane="207558887#0_1" startPos="118.5" endPos="138.5" name="ТЭЦ-2"/>
+    <busStop id="stop_1245" lane="1245557769#0_1" startPos="51.5" endPos="71.5" name="Шабдан баатыра (ул. Лермонтова)"/>
+</additional>

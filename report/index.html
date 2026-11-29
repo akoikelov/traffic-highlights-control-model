@@ -1,0 +1,557 @@
+<title>Умный светофор на пр. Чуй</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Unbounded:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: одна колонка для чтения (~70 знаков), широкие блоки для графиков; ступени проекта идут сверху вниз, как этапы. */
+:root {
+  --bg: #f4f6f4;          /* светлый «бетон» */
+  --surface: #ffffff;
+  --ink: #17201c;
+  --muted: #5a6661;
+  --line: #d9dfdb;
+  --accent: #0f6e63;      /* бирюзовый «знак направления» */
+  --accent-soft: #dcefeb;
+  --go: #1f9d55;          /* семантика светофора */
+  --wait: #d99a1e;
+  --stop: #d23b3b;
+  --bus: #f2c200;
+  --c1: #d23b3b; --c2: #f29b9b; --c3: #8a6fcf; --c4: #2f7fc1; --c5: #1f9d55; --c6: #17a2b8;
+  --display: "Unbounded", "Golos Text", system-ui, sans-serif;
+  --body: "Golos Text", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111614; --surface: #1a211e; --ink: #e6ece9; --muted: #9aa8a2; --line: #2c3632;
+    --accent: #4fc2b1; --accent-soft: #1d3430; --go: #3cc47a; --wait: #e8b04a; --stop: #f06464; --bus: #f2c94c;
+    --c1: #f06464; --c2: #f3a3a3; --c3: #a892e6; --c4: #5aa5e6; --c5: #3cc47a; --c6: #3fc4d6;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111614; --surface: #1a211e; --ink: #e6ece9; --muted: #9aa8a2; --line: #2c3632;
+  --accent: #4fc2b1; --accent-soft: #1d3430; --go: #3cc47a; --wait: #e8b04a; --stop: #f06464; --bus: #f2c94c;
+  --c1: #f06464; --c2: #f3a3a3; --c3: #a892e6; --c4: #5aa5e6; --c5: #3cc47a; --c6: #3fc4d6;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16.5px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 64px; }
+.wrap { max-width: 1060px; margin: 0 auto; }
+.read { max-width: 68ch; }
+h1, h2, h3 { font-family: var(--display); line-height: 1.2; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(1.9rem, 4.6vw, 3.1rem); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: clamp(1.35rem, 2.6vw, 1.85rem); font-weight: 700; }
+h3 { font-size: 1.05rem; font-weight: 500; }
+p { margin: 0; }
+a { color: var(--accent); }
+.eyebrow { font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.muted { color: var(--muted); }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+/* шапка */
+.hero { padding-block: 56px 32px; display: grid; gap: 20px; }
+.signal { display: inline-flex; gap: 6px; padding: 6px 8px; border-radius: 99px; background: var(--ink); width: fit-content; }
+.signal i { width: 12px; height: 12px; border-radius: 50%; display: block; opacity: .35; }
+.signal i:nth-child(1) { background: var(--stop); } .signal i:nth-child(2) { background: var(--wait); }
+.signal i:nth-child(3) { background: var(--go); opacity: 1; box-shadow: 0 0 10px var(--go); }
+.lede { font-size: 1.15rem; color: var(--muted); max-width: 62ch; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 12px; }
+.fact { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: grid; gap: 6px; align-content: start; }
+.fact .big { font-family: var(--display); font-size: 1.8rem; font-weight: 700; color: var(--accent); }
+.fact p { font-size: 0.93rem; color: var(--muted); }
+
+/* оглавление */
+nav.toc { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); padding-block: 10px; margin-bottom: 8px; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+nav.toc .row { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+nav.toc a { white-space: nowrap; text-decoration: none; color: var(--muted); font-size: 0.85rem; padding: 5px 10px; border-radius: 99px; border: 1px solid var(--line); }
+nav.toc a:hover, nav.toc a:focus-visible { color: var(--ink); border-color: var(--accent); outline: none; }
+
+section { padding-block: 48px 8px; display: grid; gap: 18px; scroll-margin-top: 60px; }
+.stage-head { display: grid; gap: 8px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.two > * { min-width: 0; }
+.chart-box { position: relative; height: 320px; }
+.chart-box.tall { height: 380px; }
+.caption { font-size: 0.88rem; color: var(--muted); }
+.callout { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 12px 16px; border-radius: 0 8px 8px 0; }
+.callout p + p { margin-top: 6px; }
+ul.plain { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+.controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.controls .label { font-size: 0.82rem; color: var(--muted); margin-right: 4px; }
+button.chip { font: inherit; font-size: 0.85rem; padding: 5px 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+button.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+button.chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.gif { width: 100%; border-radius: 8px; border: 1px solid var(--line); background: #e8eee4; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { color: var(--muted); font-weight: 500; font-size: 0.8rem; }
+td.num, th.num { text-align: right; }
+.legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+.rl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.rl-grid div { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: var(--surface); }
+.rl-grid b { display: block; font-family: var(--display); font-weight: 500; font-size: 0.95rem; margin-bottom: 2px; }
+.rl-grid span { font-size: 0.9rem; color: var(--muted); }
+#map { width: 100%; height: auto; display: block; }
+#map .j { cursor: pointer; }
+#map .j:hover, #map .j:focus { stroke: var(--ink); stroke-width: 2; }
+.tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--bg); font-size: 0.8rem; padding: 6px 9px; border-radius: 6px; max-width: 240px; line-height: 1.35; z-index: 3; }
+#ts { width: 100%; height: 420px; display: block; }
+.recs { counter-reset: r; display: grid; gap: 12px; }
+.recs > div { display: grid; grid-template-columns: 2.2rem 1fr; gap: 10px; align-items: start; }
+.recs > div::before { counter-increment: r; content: counter(r); font-family: var(--display); font-weight: 700; color: var(--accent); font-size: 1.3rem; line-height: 1.3; }
+dl.gloss { display: grid; grid-template-columns: minmax(140px, max-content) 1fr; gap: 6px 18px; margin: 0; }
+dl.gloss dt { font-weight: 600; }
+dl.gloss dd { margin: 0; color: var(--muted); }
+@media (max-width: 560px) { dl.gloss { grid-template-columns: 1fr; } dl.gloss dd { margin-bottom: 8px; } .chart-box { height: 280px; } #ts { height: 340px; } }
+footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 0.85rem; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="signal" aria-hidden="true"><i></i><i></i><i></i></div>
+    <span class="eyebrow">Учебный проект · Бишкек · данные 1–19 сентября 2025</span>
+    <h1>Умный светофор на пр. Чуй</h1>
+    <p class="lede">Можно ли сделать светофоры Бишкека умнее, если у нас есть только GPS автобусов? Мы нашли перекрёсток, где автобусы теряют больше всего времени, построили его цифровую копию в симуляторе SUMO и сравнили пять способов управлять светофором, от обычного расписания до нейросети. Потом проверили то же самое на целом участке проспекта и добавили пешеходов.</p>
+    <div class="facts" id="facts"></div>
+  </header>
+
+  <nav class="toc" aria-label="Разделы">
+    <div class="row">
+      <a href="#idea">Идея</a><a href="#s1">1. Данные</a><a href="#s3">2–3. Модель</a><a href="#s4">4. Алгоритмы</a>
+      <a href="#s5">5. Нейросеть</a><a href="#s6">6. Коридор</a><a href="#s7" id="toc7">7. Пешеходы</a><a href="#outcome">Выводы</a><a href="#gloss">Словарь</a>
+    </div>
+  </nav>
+
+  <section id="idea">
+    <div class="stage-head"><span class="eyebrow">С чего начали</span><h2>Автобус как датчик пробок</h2></div>
+    <div class="read" style="display:grid;gap:12px">
+      <p>В открытом датасете <span class="num">aiacademy-kg/bishkek-transport</span> нет счётчиков машин и нет планов светофоров. Зато есть GPS 10 автобусных маршрутов: 8,7 млн точек за 19 дней. Автобус едет в общем потоке, без выделенной полосы, поэтому если он долго проезжает перекрёсток, значит, там стоят все.</p>
+      <p><b>Задержка</b> = реальное время проезда круга 150 м вокруг перекрёстка минус время проезда на «свободной» скорости (быстрее неё ехали только 15% автобусов на этом же манёвре).</p>
+    </div>
+    <div class="callout read">
+      <p><b>Неожиданность в данных.</b> Трекеры не присылают точки, пока автобус стоит: скорости 0 в данных нет вообще. Простой способ «найти точки со скоростью 0 у светофора» ничего не находит. Поэтому задержку считаем по времени проезда, а не по остановкам.</p>
+    </div>
+  </section>
+
+  <section id="s1">
+    <div class="stage-head"><span class="eyebrow">Этап 1 · анализ данных</span><h2>Где автобусы теряют больше всего времени</h2>
+      <p class="read muted">Каждый кружок это перекрёсток со светофором из OpenStreetMap. Размер показывает, сколько минут в день теряют на нём все автобусы. Наведите курсор или нажмите на кружок, чтобы увидеть цифры. Линии это маршруты автобусов.</p></div>
+    <div class="card" style="position:relative">
+      <svg id="map" role="img" aria-label="Схема перекрёстков Бишкека по задержке автобусов"></svg>
+      <div class="tip" id="maptip" hidden></div>
+      <p class="caption"><span class="legend-dot" style="background:var(--accent)"></span>выбранный перекрёсток пр. Чуй × ул. Лермонтова &nbsp; <span class="legend-dot" style="background:var(--wait)"></span>коридор этапа 6 &nbsp; <span class="legend-dot" style="background:var(--muted)"></span>остальные</p>
+    </div>
+    <div class="two">
+      <div class="card">
+        <h3>Почему Чуй × Лермонтова</h3>
+        <ul class="plain">
+          <li>Через него ходят 6 из 10 маршрутов, около 206 проездов автобусов в день.</li>
+          <li>Автобусы теряют там в сумме около 2,5 часа в день, в среднем 46 с на проезд.</li>
+          <li>Остановка не вплотную к перекрёстку (71 м), поэтому задержка относится к светофору, а не к посадке пассажиров.</li>
+        </ul>
+        <p class="caption">Самые «плохие» по сумме перекрёстки у Ошского рынка отсеяли: там остановки прямо у стоп-линии.</p>
+      </div>
+      <div class="card">
+        <h3>Задержка по часам на Чуй × Лермонтова</h3>
+        <div class="chart-box"><canvas id="chHourly"></canvas></div>
+        <p class="caption">В будни перекрёсток загружен с 10 до 19 часов. В выходные задержка примерно вдвое меньше.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="s3">
+    <div class="stage-head"><span class="eyebrow">Этапы 2–3 · цифровая копия</span><h2>Модель перекрёстка в SUMO и её настройка</h2>
+      <p class="read muted">Карту района взяли из OpenStreetMap и превратили в сеть симулятора SUMO. Ни числа машин, ни программы светофора мы не знаем, поэтому подобрали 8 параметров (потоки с трёх сторон, доли поворотов, длину цикла и долю зелёного) библиотекой Optuna так, чтобы виртуальные автобусы теряли столько же времени, сколько реальные.</p></div>
+    <div class="two">
+      <div class="card">
+        <div class="controls" role="group" aria-label="Сценарий"><span class="label">Сценарий:</span>
+          <button class="chip" data-cal="peak" aria-pressed="true">Час пик</button><button class="chip" data-cal="offpeak" aria-pressed="false">Спокойное время</button></div>
+        <div class="chart-box"><canvas id="chCal"></canvas></div>
+        <p class="caption" id="calCap"></p>
+      </div>
+      <div class="card">
+        <h3>Как это выглядит в симуляции</h3>
+        <img class="gif" src="stage3_peak.gif" alt="Анимация часа пик на перекрёстке Чуй и Лермонтова: машины и автобусы у светофора" loading="lazy">
+        <p class="caption">Синие машины едут, красные стоят, жёлтые квадраты это автобусы. Видна длинная очередь на Чуй с востока.</p>
+      </div>
+    </div>
+    <div class="callout read"><p><b>Манёвры</b> обозначены «откуда→куда»: <span class="num">В→С</span> значит «приехал с востока, уехал на север», то есть поворот направо с Чуй на Лермонтова. Модель хорошо повторяет общую картину, но сильно занижает этот правый поворот. Разгадку нашли на этапе 7: это пешеходы.</p></div>
+  </section>
+
+  <section id="s4">
+    <div class="stage-head"><span class="eyebrow">Этап 4 · сравнение алгоритмов</span><h2>Пять способов управлять одним светофором</h2></div>
+    <div class="two">
+      <div class="card" style="align-content:start">
+        <table>
+          <tr><th>Способ</th><th>Как работает</th></tr>
+          <tr><td><span class="legend-dot" style="background:var(--c1)"></span>«Как сейчас»</td><td style="white-space:normal">программа, восстановленная по автобусам: цикл 150 с</td></tr>
+          <tr><td><span class="legend-dot" style="background:var(--c2)"></span>Фиксированный 90 с</td><td style="white-space:normal">по 41 с зелёного каждой улице</td></tr>
+          <tr><td><span class="legend-dot" style="background:var(--c3)"></span>Вебстер</td><td style="white-space:normal">цикл по классической формуле 1958 года</td></tr>
+          <tr><td><span class="legend-dot" style="background:var(--c4)"></span>Actuated</td><td style="white-space:normal">продлевает зелёный, пока датчик видит машины</td></tr>
+          <tr><td><span class="legend-dot" style="background:var(--c5)"></span>Max-Pressure</td><td style="white-space:normal">зелёный той улице, где стоит больше машин</td></tr>
+        </table>
+        <p class="caption">У всех минимальный зелёный 15 с, чтобы пешеходы успевали перейти.</p>
+      </div>
+      <div class="card">
+        <div class="controls" role="group" aria-label="Метрика"><span class="label">Показать:</span>
+          <button class="chip" data-m4="потери_машин_с" aria-pressed="true">Потери машин</button>
+          <button class="chip" data-m4="автобус_проезд_с" aria-pressed="false">Проезд автобуса</button>
+          <button class="chip" data-m4="очередь_средняя" aria-pressed="false">Очередь</button></div>
+        <div class="chart-box"><canvas id="ch4"></canvas></div>
+        <p class="caption" id="cap4"></p>
+      </div>
+    </div>
+    <div class="two">
+      <div class="card">
+        <h3>Фиксированный 90 с (сверху) против Max-Pressure (снизу)</h3>
+        <img class="gif" src="stage4_compare.gif" alt="Анимация: одни и те же машины при фиксированном светофоре и при Max-Pressure" loading="lazy">
+      </div>
+      <div class="card read" style="align-content:start">
+        <h3>Что получилось</h3>
+        <ul class="plain">
+          <li><b>Max-Pressure лучший во всех сценариях:</b> потери машин примерно на 20% меньше, чем у фиксированного 90 с.</li>
+          <li><b>Вебстер</b> почти так же хорош в обычные часы, хотя датчики ему не нужны. Но при +20% машин он сдаёт.</li>
+          <li><b>Программа «как сейчас»</b> в модели перегружает перекрёсток, и очередь растёт весь час. Скорее всего, реальная программа лучше, поэтому честнее сравнивать с вариантом 90 с.</li>
+          <li><b>Автобусы</b> выигрывают мало: в зоне перекрёстка их время съедают остановки.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="s5">
+    <div class="stage-head"><span class="eyebrow">Этап 5 · обучение с подкреплением</span><h2>Светофор, который учится сам</h2>
+      <p class="read muted">Вместо правила, придуманного человеком, нейросеть (DQN) сыграла с перекрёстком около 200 «партий» по 30 минут и сама научилась выбирать, когда переключать зелёный.</p></div>
+    <div class="rl-grid">
+      <div><b>Агент</b><span>контроллер светофора, нейросеть</span></div>
+      <div><b>Состояние</b><span>сколько машин стоит и едет с каждой стороны, сколько горит зелёный</span></div>
+      <div><b>Действие</b><span>раз в 5 с: оставить зелёный или переключить</span></div>
+      <div><b>Награда</b><span>минус число стоящих машин</span></div>
+    </div>
+    <div class="two">
+      <div class="card">
+        <h3>Кривая обучения</h3>
+        <div class="chart-box"><canvas id="chRL"></canvas></div>
+        <p class="caption">Средняя очередь в каждой «партии» обучения. Разброс большой, потому что загрузка в каждой партии случайная (от 0,9 до 1,2 пика).</p>
+      </div>
+      <div class="card">
+        <h3>Экзамен: потери времени машины, с</h3>
+        <div class="chart-box"><canvas id="ch5"></canvas></div>
+        <p class="caption">«+35%» агент на обучении не видел. Это проверка, умеет ли он обобщать.</p>
+      </div>
+    </div>
+    <div class="callout read"><p><b>Итог:</b> агент намного лучше фиксированного светофора и близок к Max-Pressure, но не лучше него. Агент сам открыл простую стратегию: переключать сразу после минимальных 15 секунд, то есть держать короткий цикл. Max-Pressure на этом перекрёстке делает почти то же самое. Главный практический вывод: <b>для Чуй × Лермонтова важнее короткий цикл, чем «ум» светофора.</b></p></div>
+  </section>
+
+  <section id="s6">
+    <div class="stage-head"><span class="eyebrow">Этап 6 · коридор</span><h2>Семь светофоров подряд: «зелёная волна»</h2>
+      <p class="read muted">Участок пр. Чуй от ул. Шопокова до ул. Лермонтова, около 3,5 км. Если светофоры «договорятся», машина, тронувшаяся на зелёный, проезжает следующие тоже на зелёный. Для этого каждый следующий светофор включает зелёный с <b>сдвигом</b>, равным времени в пути.</p></div>
+    <div class="card">
+      <h3>Диаграмма «время—путь», западная часть коридора, на восток</h3>
+      <div class="controls" role="group" aria-label="Способ координации"><span class="label">Координация:</span>
+        <button class="chip" data-ts="none" aria-pressed="true">Без координации</button>
+        <button class="chip" data-ts="textbook" aria-pressed="false">Волна по формуле</button>
+        <button class="chip" data-ts="optuna" aria-pressed="false">Волна от Optuna</button>
+        <span class="label" style="margin-left:12px">Трафик:</span>
+        <button class="chip" data-tsl="light" aria-pressed="true">30% от пика</button>
+        <button class="chip" data-tsl="peak" aria-pressed="false">Час пик</button></div>
+      <canvas id="ts" aria-label="Диаграмма время—путь: траектории машин и сигналы светофоров"></canvas>
+      <p class="caption">По горизонтали время (5 минут), по вертикали положение на Чуй с запада на восток. Каждая линия это машина (жёлтая это автобус). Наклонная линия значит «едет», горизонтальная значит «стоит». Цветные полоски показывают сигнал для Чуй на восток у каждого светофора. Без координации машины останавливаются «лесенкой». С волной зелёные полоски выстраиваются наискосок вдоль линий машин.</p>
+    </div>
+    <div class="two">
+      <div class="card">
+        <div class="controls" role="group" aria-label="Сценарий коридора"><span class="label">Сценарий:</span>
+          <button class="chip" data-s6="Час пик" aria-pressed="true">Час пик</button><button class="chip" data-s6="Спокойное время" aria-pressed="false">Спокойное время</button></div>
+        <div class="chart-box tall"><canvas id="ch6"></canvas></div>
+        <p class="caption">Потери времени машины, с. Чем короче столбик, тем лучше.</p>
+      </div>
+      <div class="card read" style="align-content:start">
+        <h3>Что получилось</h3>
+        <ul class="plain">
+          <li><b>Волна по формуле</b> «расстояние / скорость» в модели <b>навредила</b>. Реальные машины едут неидеально, а перекрёсток Курманжан Датка даёт Чуй на восток всего 20 с зелёного из 90 и не может пропустить подвезённую пачку машин.</li>
+          <li><b>Волна, подобранная Optuna</b>, учитывает это сама и даёт −11% в пик и −17% в спокойное время.</li>
+          <li><b>Max-Pressure</b> даёт −76% и −69%, actuated −73% и −48%. Они сами отдают зелёный туда, где копятся очереди.</li>
+          <li>Автобус проезжает коридор примерно на 15% быстрее.</li>
+        </ul>
+        <p class="caption">Урок: сначала каждому перекрёстку должно хватать зелёного, и только потом стоит выстраивать волну.</p>
+      </div>
+    </div>
+    <div class="two">
+      <div class="card"><h3>Западная часть в час пик</h3><img class="gif" src="corridor_west.gif" alt="Анимация коридора: без координации, волна от Optuna и Max-Pressure" loading="lazy"><p class="caption">Сверху вниз: без координации, волна от Optuna, Max-Pressure. Машины одни и те же.</p></div>
+      <div class="card"><h3>«Бутылочное горлышко» Курманжан Датка</h3><img class="gif" src="corridor_east.gif" alt="Анимация перекрёстка Курманжан Датка при трёх способах управления" loading="lazy"><p class="caption">Без координации на Чуй с востока растёт очередь, а Max-Pressure переключает раньше.</p></div>
+    </div>
+  </section>
+
+  <section id="s7">
+    <div class="stage-head"><span class="eyebrow">Этап 7 · пешеходы</span><h2>Пешеходы меняют картину</h2>
+      <p class="read muted">Добавили тротуары и 5 пешеходных переходов. Данных о пешеходах нет, поэтому перебрали несколько уровней потока. Машина, поворачивающая с Чуй на Лермонтова, едет одновременно с людьми на переходе и должна их пропустить.</p></div>
+    <div class="two" id="s7charts">
+      <div class="card">
+        <h3>Задержка автобусов по манёврам</h3>
+        <div class="chart-box"><canvas id="ch7a"></canvas></div>
+        <p class="caption">С пешеходами правый поворот <span class="num">В→С</span> стал почти как в реальности: около 98 с вместо 50 (в реальности 91 с). Средняя ошибка модели упала с 27 до 18 с.</p>
+      </div>
+      <div class="card">
+        <div class="controls" role="group" aria-label="Метрика пешеходов"><span class="label">Показать:</span>
+          <button class="chip" data-m7="потери_машин_с" aria-pressed="true">Потери машин</button>
+          <button class="chip" data-m7="автобус_проезд_с" aria-pressed="false">Автобус</button>
+          <button class="chip" data-m7="пешеход_ожидание_с" aria-pressed="false">Ожидание пешехода</button>
+          <button class="chip" data-m7="пешеход_ожидание_p90_с" aria-pressed="false">Ожидание p90</button></div>
+        <div class="chart-box"><canvas id="ch7b"></canvas></div>
+        <p class="caption">По горизонтали число пешеходов в час на каждый из 4 маршрутов через перекрёсток.</p>
+      </div>
+    </div>
+    <div class="callout read" id="s7text"><p>Пешеходы заметно приблизили модель к реальным автобусам и объяснили загадку этапа 3. Они же сильно нагружают перекрёсток: потери машин выросли в разы, а выигрыш умных алгоритмов стал меньше, потому что часть времени светофора занята переходами.</p><p>При большом потоке людей (500 в час на маршрут) обычный Max-Pressure, который «не видит» пешеходов, заставляет их ждать в среднем около 190 с, а каждого десятого больше 9 минут. <b>Max-Pressure, который учитывает ждущих у переходов людей</b>, держит их ожидание на уровне обычного светофора (около 80 с) и при этом лучший для машин и автобусов.</p></div>
+  </section>
+
+  <section id="outcome">
+    <div class="stage-head"><span class="eyebrow">Итог</span><h2>Что бы мы посоветовали для пр. Чуй</h2></div>
+    <div class="card recs read">
+      <div><p><b>Сначала короткий цикл.</b> В модели перекрёстку Чуй × Лермонтова лучше подходит цикл 60–90 с, а не длинный. Пересчёт фиксированной программы по формуле Вебстера ничего не стоит и уже даёт большую часть выигрыша.</p></div>
+      <div><p><b>Проверить «бутылочные горлышки» коридора.</b> Каждому перекрёстку должно хватать зелёного на его поток. В модели это Курманжан Датка на восток. Пока такое место есть, «зелёная волна» не помогает.</p></div>
+      <div><p><b>Адаптивное управление, где поток меняется.</b> Простой Max-Pressure по очередям дал самый большой выигрыш и легко объясняется. Нейросеть не обогнала его на одном перекрёстке.</p></div>
+      <div><p><b>Учитывать пешеходов.</b> Умный светофор должен видеть людей у переходов (камера или кнопка), иначе экономия машинного времени достаётся за счёт пешеходов.</p></div>
+      <div><p><b>Посчитать машины и людей.</b> Главная неизвестная модели это реальные потоки. 15 минут ручного подсчёта на каждом подходе в час пик сделают все выводы намного надёжнее.</p></div>
+    </div>
+    <div class="two">
+      <div class="card read"><h3>Ограничения</h3><ul class="plain">
+        <li>Только 10 автобусных маршрутов и 19 дней сентября 2025 года.</li>
+        <li>Потоки машин и пешеходов это оценка по задержкам автобусов, а не измерение. Разные комбинации могут давать похожие задержки.</li>
+        <li>Программы светофоров придумал SUMO или подобрала калибровка, реальных планов у нас нет.</li>
+        <li>Полосы и повороты взяты из OpenStreetMap.</li></ul></div>
+      <div class="card read"><h3>Что можно сделать дальше</h3><ul class="plain">
+        <li>Обучение с подкреплением сразу на всём коридоре (несколько агентов, которые видят соседей).</li>
+        <li>Приоритет автобусам: продлевать зелёный, когда подъезжает автобус.</li>
+        <li>Пешеходы в коридоре и в награде RL-агента.</li>
+        <li>Прогноз загрузки на 15–60 минут вперёд по данным <span class="num">tracking</span>.</li></ul></div>
+    </div>
+  </section>
+
+  <section id="gloss">
+    <div class="stage-head"><span class="eyebrow">Словарь</span><h2>Слова из отчёта</h2></div>
+    <div class="card"><dl class="gloss">
+      <dt>SUMO</dt><dd>бесплатный симулятор дорожного движения, моделирует каждую машину отдельно</dd>
+      <dt>Цикл</dt><dd>полный круг фаз светофора, например 90 с</dd>
+      <dt>Фаза</dt><dd>одно состояние светофора («Чуй едет, Лермонтова стоит») и его длительность</dd>
+      <dt>Калибровка</dt><dd>подбор неизвестных параметров модели, чтобы она вела себя как реальность</dd>
+      <dt>Optuna</dt><dd>библиотека, которая автоматически ищет параметры с наименьшей ошибкой</dd>
+      <dt>Max-Pressure</dt><dd>алгоритм «зелёный тому, у кого очередь больше»</dd>
+      <dt>Actuated</dt><dd>светофор с датчиками: продлевает зелёный, пока едут машины</dd>
+      <dt>Вебстер</dt><dd>классическая формула оптимального цикла фиксированного светофора</dd>
+      <dt>RL, DQN</dt><dd>обучение с подкреплением, нейросеть учится на пробах и ошибках по награде</dd>
+      <dt>Сдвиг (offset)</dt><dd>на сколько секунд позже включается зелёный на следующем светофоре</dd>
+      <dt>Зелёная волна</dt><dd>сдвиги, при которых машина проезжает несколько светофоров подряд на зелёный</dd>
+      <dt>Потери времени</dt><dd>насколько дольше машина ехала, чем ехала бы по пустой дороге</dd>
+      <dt>p90</dt><dd>значение, хуже которого только у 10% случаев</dd>
+    </dl></div>
+  </section>
+
+  <footer>Данные: <a href="https://huggingface.co/datasets/aiacademy-kg/bishkek-transport" target="_blank" rel="noopener">aiacademy-kg/bishkek-transport</a> (только для академических и исследовательских целей), карта © участники OpenStreetMap. Симуляция: Eclipse SUMO 1.28. Все цифры модельные: это оценки для сравнения способов управления, а не прогноз для реального перекрёстка.</footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+(async function () {
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const D = await fetch("data.json").then(r => r.json());
+  let TS = null;
+  const charts = {};
+  const CTRL_COL = { "fixed_now": "--c1", "fixed_90": "--c2", "webster": "--c3", "actuated": "--c4", "maxpressure": "--c5" };
+  const CTRL_NAME = { "fixed_now": "«Как сейчас»", "fixed_90": "Фиксированный 90 с", "webster": "Вебстер", "actuated": "Actuated", "maxpressure": "Max-Pressure" };
+  const fmt = (v, d = 0) => v == null || isNaN(v) ? "—" : Number(v).toLocaleString("ru-RU", { maximumFractionDigits: d });
+
+  function baseOpts(extra = {}) {
+    const ink = css("--ink"), muted = css("--muted"), line = css("--line");
+    return Object.assign({
+      responsive: true, maintainAspectRatio: false, animation: { duration: 250 },
+      plugins: { legend: { labels: { color: ink, boxWidth: 12, font: { family: "Golos Text" } } },
+                 tooltip: { callbacks: {} } },
+      scales: { x: { ticks: { color: muted }, grid: { color: line } }, y: { ticks: { color: muted }, grid: { color: line }, beginAtZero: true } }
+    }, extra);
+  }
+  function make(id, cfg) { if (charts[id]) charts[id].destroy(); charts[id] = new Chart(document.getElementById(id), cfg); }
+
+  // ---------- Факты в шапке ----------
+  const s4 = D.stage4;
+  const g4 = (sc, c, m) => s4.find(r => r.scenario === sc && r.controller === c)[m];
+  const mpGain = Math.round((1 - g4("peak", "maxpressure", "потери_машин_с") / g4("peak", "fixed_90", "потери_машин_с")) * 100);
+  const s6 = D.stage6, g6 = (sc, c) => s6.find(r => r["сценарий"] === sc && r["способ"] === c)["потери_машин_с"];
+  const corGain = Math.round((1 - g6("Час пик", "Max-Pressure") / g6("Час пик", "Без координации")) * 100);
+  document.getElementById("facts").innerHTML = [
+    [`${fmt(D.selected.delay_mean_s)} с`, "в среднем теряет автобус на перекрёстке Чуй × Лермонтова, самом проблемном из подходящих"],
+    [`−${mpGain}%`, "потерь времени машин у алгоритма Max-Pressure по сравнению с обычным светофором 90 с (час пик)"],
+    [`−${corGain}%`, "потерь на участке Чуй из 7 светофоров при Max-Pressure против светофоров без координации"],
+    ["≈ Max-Pressure", "столько смогла нейросеть, обученная за 7 минут. Обогнать простое правило ей не удалось"],
+  ].map(([b, t]) => `<div class="fact"><span class="big num">${b}</span><p>${t}</p></div>`).join("");
+
+  // ---------- Карта ----------
+  function drawMap() {
+    const svg = document.getElementById("map"), tip = document.getElementById("maptip");
+    const W = 1000, H = 560, pad = 24;
+    const lats = D.junctions.map(j => j.lat), lngs = D.junctions.map(j => j.lng);
+    const lat0 = 42.83, lat1 = 42.905, lng0 = 74.53, lng1 = 74.70;
+    const kx = Math.cos(42.87 * Math.PI / 180);
+    const sx = (W - 2 * pad) / ((lng1 - lng0) * kx), sy = (H - 2 * pad) / (lat1 - lat0), s = Math.min(sx, sy);
+    const X = lng => pad + (lng - lng0) * kx * s, Y = lat => H - pad - (lat - lat0) * s;
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    let html = "";
+    for (const r of D.routes) html += `<polyline points="${r.pts.map(p => X(p[1]).toFixed(1) + "," + Y(p[0]).toFixed(1)).join(" ")}" fill="none" stroke="${css("--line")}" stroke-width="2.2" stroke-linejoin="round"/>`;
+    const corridorLng = [74.6152, 74.6173, 74.6201, 74.6235, 74.6264, 74.6371, 74.6578];
+    const maxd = Math.max(...D.junctions.map(j => j.delay_min_day));
+    const js = [...D.junctions].sort((a, b) => b.delay_min_day - a.delay_min_day);
+    js.forEach((j, i) => {
+      const sel = Math.abs(j.lat - D.selected.lat) < 3e-4 && Math.abs(j.lng - D.selected.lng) < 3e-4;
+      const cor = !sel && Math.abs(j.lat - 42.8753) < 0.0012 && corridorLng.some(l => Math.abs(l - j.lng) < 7e-4);
+      const r = 3 + 15 * Math.sqrt(j.delay_min_day / maxd);
+      const fill = sel ? css("--accent") : cor ? css("--wait") : css("--muted");
+      html += `<circle class="j" tabindex="0" data-i="${D.junctions.indexOf(j)}" cx="${X(j.lng).toFixed(1)}" cy="${Y(j.lat).toFixed(1)}" r="${r.toFixed(1)}" fill="${fill}" fill-opacity="${sel || cor ? 0.9 : 0.45}" stroke="${css("--surface")}" stroke-width="1"/>`;
+    });
+    const sxp = X(D.selected.lng), syp = Y(D.selected.lat);
+    html += `<text x="${sxp + 14}" y="${syp - 14}" fill="${css("--ink")}" font-size="14" font-family="Golos Text" font-weight="600">Чуй × Лермонтова</text>`;
+    html += `<text x="${X(74.615)}" y="${Y(42.8753) - 18}" fill="${css("--ink")}" font-size="13" font-family="Golos Text">пр. Чуй</text>`;
+    svg.innerHTML = html;
+    const show = (el, ev) => {
+      const j = D.junctions[+el.dataset.i];
+      tip.innerHTML = `<b>${fmt(j.delay_min_day)} мин/день</b> теряют автобусы<br>${fmt(j.delay_mean_s)} с на проезд · ${fmt(j.passes_day)} проездов/день<br>маршрутов: ${j.n_routes} · остановка в ${fmt(j.stop_dist_m)} м`;
+      tip.hidden = false;
+      const box = svg.parentElement.getBoundingClientRect(), r = el.getBoundingClientRect();
+      tip.style.left = Math.min(box.width - 250, Math.max(8, r.left - box.left + 14)) + "px";
+      tip.style.top = (r.top - box.top - 10) + "px";
+    };
+    svg.querySelectorAll(".j").forEach(el => {
+      el.addEventListener("mouseenter", e => show(el, e)); el.addEventListener("focus", e => show(el, e));
+      el.addEventListener("click", e => show(el, e));
+      el.addEventListener("mouseleave", () => tip.hidden = true); el.addEventListener("blur", () => tip.hidden = true);
+    });
+  }
+
+  // ---------- Графики ----------
+  function drawHourly() {
+    const hrs = [...Array(20).keys()].map(i => i + 4);
+    make("chHourly", { type: "line", data: { labels: hrs.map(h => h + ":00"), datasets: [
+      { label: "будни", data: hrs.map(h => D.hourly["будни"][h] ?? null), borderColor: css("--accent"), backgroundColor: css("--accent"), tension: .3 },
+      { label: "выходные", data: hrs.map(h => D.hourly["выходные"][h] ?? null), borderColor: css("--wait"), backgroundColor: css("--wait"), tension: .3 }] },
+      options: baseOpts({ scales: { x: { ticks: { color: css("--muted"), maxRotation: 0, autoSkip: true }, grid: { color: css("--line") } },
+        y: { title: { display: true, text: "средняя задержка, с", color: css("--muted") }, ticks: { color: css("--muted") }, grid: { color: css("--line") }, beginAtZero: true } } }) });
+  }
+  let calScen = "peak";
+  function drawCal() {
+    const c = D.calibration, t = c[`targets_${calScen}_s`], m = c[`model_${calScen}_s`];
+    const moves = Object.keys(t);
+    make("chCal", { type: "bar", data: { labels: moves, datasets: [
+      { label: "реальные автобусы", data: moves.map(k => t[k]), backgroundColor: css("--c4") },
+      { label: "модель", data: moves.map(k => m[k]), backgroundColor: css("--wait") }] },
+      options: baseOpts({ scales: { x: { ticks: { color: css("--muted") }, grid: { display: false } }, y: { title: { display: true, text: "задержка автобуса, с", color: css("--muted") }, ticks: { color: css("--muted") }, grid: { color: css("--line") }, beginAtZero: true } } }) });
+    const prog = calScen === "peak" ? c.tls_fixed_peak : c.tls_fixed_offpeak;
+    document.getElementById("calCap").textContent = calScen === "peak"
+      ? `Средняя ошибка ${fmt(c.peak_rmse_s)} с. Подобранная программа: цикл ${prog.cycle_s} с, зелёный Чуй ${prog.phase_durations_s[0]} с, Лермонтова ${prog.phase_durations_s[2]} с.`
+      : `Средняя ошибка ${fmt(c.offpeak_rmse_s)} с. Спокойное время лучше всего объясняется другой программой (цикл ${prog.cycle_s} с), а не меньшим числом машин (${Math.round(c.offpeak_scale * 100)}% от пика).`;
+  }
+  let m4 = "потери_машин_с";
+  function draw4() {
+    const scen = [["peak", "Час пик"], ["offpeak", "Спокойное время"], ["peak120", "Пик +20%"]];
+    make("ch4", { type: "bar", data: { labels: scen.map(s => s[1]), datasets: Object.keys(CTRL_NAME).map(c => ({
+      label: CTRL_NAME[c], data: scen.map(s => g4(s[0], c, m4)), backgroundColor: css(CTRL_COL[c]) })) },
+      options: baseOpts({ plugins: { legend: { position: "bottom", labels: { color: css("--ink"), boxWidth: 10, font: { size: 11 } } } },
+        scales: { x: { ticks: { color: css("--muted") }, grid: { display: false } }, y: { ticks: { color: css("--muted") }, grid: { color: css("--line") }, beginAtZero: true } } }) });
+    document.getElementById("cap4").textContent = { "потери_машин_с": "Секунд потерь на одну поездку, включая ожидание въезда, когда пробка дошла до края карты.",
+      "автобус_проезд_с": "Секунд на проезд зоны перекрёстка (около 300 м пути) одним автобусом.",
+      "очередь_средняя": "Сколько машин в среднем стоит в модели в каждый момент." }[m4];
+  }
+  function drawRL() {
+    const v = D.rl_curve, avg = v.map((_, i) => { const s = v.slice(Math.max(0, i - 14), i + 1); return s.reduce((a, b) => a + b, 0) / s.length; });
+    make("chRL", { type: "line", data: { labels: v.map((_, i) => i + 1), datasets: [
+      { label: "каждая партия", data: v, borderColor: css("--line"), pointRadius: 0, borderWidth: 1 },
+      { label: "среднее за 15 партий", data: avg, borderColor: css("--accent"), pointRadius: 0, borderWidth: 2.5 }] },
+      options: baseOpts({ scales: { x: { title: { display: true, text: "партия обучения", color: css("--muted") }, ticks: { color: css("--muted"), maxTicksLimit: 8 }, grid: { display: false } },
+        y: { title: { display: true, text: "машин стоит", color: css("--muted") }, ticks: { color: css("--muted") }, grid: { color: css("--line") } } } }) });
+    const ex = ["Спокойное время", "Час пик", "Пик +20%", "Пик +35% (новое)"], al = [["Фиксированный 90 с", "--c2"], ["Max-Pressure", "--c5"], ["RL (DQN)", "--wait"]];
+    make("ch5", { type: "bar", data: { labels: ex.map(e => e.replace(" (новое)", "")), datasets: al.map(([a, col]) => ({
+      label: a, data: ex.map(e => D.stage5.find(r => r["экзамен"] === e && r["алгоритм"] === a)["потери_машин_с"]), backgroundColor: css(col) })) },
+      options: baseOpts({ scales: { x: { ticks: { color: css("--muted") }, grid: { display: false } }, y: { ticks: { color: css("--muted") }, grid: { color: css("--line") }, beginAtZero: true } } }) });
+  }
+  let s6scen = "Час пик";
+  function draw6() {
+    const order = ["Без координации", "Волна на восток", "Волна на запад", "Волна от Optuna", "Actuated", "Max-Pressure"];
+    const cols = ["--c1", "--c2", "--wait", "--c3", "--c4", "--c5"];
+    make("ch6", { type: "bar", data: { labels: order, datasets: [{ label: "потери времени машины, с",
+      data: order.map(o => g6(s6scen, o)), backgroundColor: cols.map(c => css(c)) }] },
+      options: baseOpts({ indexAxis: "y", plugins: { legend: { display: false } },
+        scales: { x: { ticks: { color: css("--muted") }, grid: { color: css("--line") }, beginAtZero: true }, y: { ticks: { color: css("--ink") }, grid: { display: false } } } }) });
+  }
+  let m7 = "потери_машин_с";
+  function draw7() {
+    if (!D.stage7) { document.getElementById("s7charts").hidden = true; document.getElementById("s7text").innerHTML = "<p>Результаты этапа с пешеходами появятся здесь после расчёта.</p>"; return; }
+    const real = { "В→З": 60.4, "В→С": 91.1, "З→В": 18.9, "З→С": 124.0, "С→В": 36.3, "С→З": 15.8 }, mv = Object.keys(real);
+    const pm = D.stage7_moves;
+    make("ch7a", { type: "bar", data: { labels: mv, datasets: [
+      { label: "реальность", data: mv.map(k => real[k]), backgroundColor: css("--c4") },
+      { label: "модель без пешеходов", data: mv.map(k => pm["0"]?.[k]), backgroundColor: css("--line") },
+      { label: "модель, 300 пеш./ч", data: mv.map(k => pm["300"]?.[k]), backgroundColor: css("--wait") }] },
+      options: baseOpts({ scales: { x: { ticks: { color: css("--muted") }, grid: { display: false } }, y: { ticks: { color: css("--muted") }, grid: { color: css("--line") }, beginAtZero: true } } }) });
+    const lv = [0, 250, 500], names = ["Фиксированный «как сейчас»", "Фиксированный 90 с", "Actuated", "Max-Pressure", "Max-Pressure + пешеходы"];
+    const cols = ["--c1", "--c2", "--c4", "--c5", "--c6"];
+    make("ch7b", { type: "bar", data: { labels: lv.map(l => l + " пеш./ч"), datasets: names.map((n, i) => ({ label: n,
+      data: lv.map(l => { const r = D.stage7.find(x => x["пешеходов_на_маршрут"] === l && x["способ"] === n); return r ? r[m7] : null; }), backgroundColor: css(cols[i]) })) },
+      options: baseOpts({ plugins: { legend: { position: "bottom", labels: { color: css("--ink"), boxWidth: 10, font: { size: 11 } } } },
+        scales: { x: { ticks: { color: css("--muted") }, grid: { display: false } }, y: { ticks: { color: css("--muted") }, grid: { color: css("--line") }, beginAtZero: true } } }) });
+  }
+
+  // ---------- Диаграмма время—путь ----------
+  let tsCase = "none", tsLoad = "light";
+  function drawTS() {
+    const cv = document.getElementById("ts"); if (!TS) return;
+    const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+    cv.width = w * dpr; cv.height = h * dpr; const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.fillStyle = css("--surface"); g.fillRect(0, 0, w, h);
+    const run = TS.runs[`${tsLoad}_${tsCase}`]; const J = TS.junctions.slice(0, 5);
+    const x0 = J[0].x - 160, x1 = J[4].x + 110, T = 300;
+    const L = w < 500 ? 72 : 110, R = 10, Tp = 10, B = 26;
+    const px = t => L + (t / T) * (w - L - R), py = x => h - B - ((x - x0) / (x1 - x0)) * (h - Tp - B);
+    g.strokeStyle = css("--line"); g.fillStyle = css("--muted"); g.font = "11px JetBrains Mono, monospace"; g.lineWidth = 1;
+    for (let t = 0; t <= T; t += 60) { g.beginPath(); g.moveTo(px(t), Tp); g.lineTo(px(t), h - B); g.stroke(); g.fillText(`${t / 60} мин`, px(t) - 14, h - 8); }
+    g.lineWidth = 1.1;
+    for (const v of run.vehicles) {
+      g.strokeStyle = v.bus ? css("--bus") : css("--c4"); g.globalAlpha = v.bus ? 1 : 0.75; g.lineWidth = v.bus ? 2.2 : 1.1;
+      g.beginPath(); let started = false;
+      for (let i = 0; i < v.t.length; i++) { if (v.x[i] < x0 || v.x[i] > x1) { started = false; continue; }
+        const X = px(v.t[i]), Y = py(v.x[i]); if (!started) { g.moveTo(X, Y); started = true; } else g.lineTo(X, Y); }
+      g.stroke();
+    }
+    g.globalAlpha = 1;
+    for (const j of J) {
+      const ch = run.signals[j.name] || []; const y = py(j.x);
+      for (let k = 0; k < ch.length; k++) { const t0 = ch[k][0], t1 = k + 1 < ch.length ? ch[k + 1][0] : T;
+        g.fillStyle = ch[k][1] ? css("--go") : css("--stop"); g.fillRect(px(t0), y - 2.5, px(t1) - px(t0), 5); }
+      g.fillStyle = css("--ink"); g.font = (w < 500 ? "11px" : "12px") + " Golos Text, sans-serif"; g.fillText(j.name, 4, y + 4);
+    }
+  }
+
+  // ---------- Переключатели ----------
+  function wire(attr, setter) {
+    document.querySelectorAll(`[${attr}]`).forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll(`[${attr}]`).forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+      setter(b.getAttribute(attr));
+    }));
+  }
+  wire("data-cal", v => { calScen = v; drawCal(); });
+  wire("data-m4", v => { m4 = v; draw4(); });
+  wire("data-s6", v => { s6scen = v; draw6(); });
+  wire("data-m7", v => { m7 = v; draw7(); });
+  wire("data-ts", v => { tsCase = v; drawTS(); });
+  wire("data-tsl", v => { tsLoad = v; drawTS(); });
+
+  function drawAll() { drawMap(); drawHourly(); drawCal(); draw4(); drawRL(); draw6(); draw7(); drawTS(); }
+  drawAll();
+  fetch("timespace.json").then(r => r.json()).then(d => { TS = d; drawTS(); });
+  window.addEventListener("resize", () => drawTS());
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", drawAll);
+  new MutationObserver(drawAll).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+})();
+</script>

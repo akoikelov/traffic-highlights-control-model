@@ -1,0 +1,10 @@
+<additional>
+    <tlLogic id="cluster_612158355_630733653" type="static" programID="ctrl" offset="0">
+        <phase duration="45" state="gGGGgGGGggrrrrrrrrG"/>
+        <phase duration="5" state="gGGGgGGGggrrrrrrrrr"/>
+        <phase duration="4" state="yyyyyyyyyyrrrrrrrrr"/>
+        <phase duration="87" state="rrrrrrrrrrgggGGGGGr"/>
+        <phase duration="5" state="rrrrrrrrrrgggGrrrrr"/>
+        <phase duration="4" state="rrrrrrrrrryyyyrrrrr"/>
+    </tlLogic>
+</additional>
