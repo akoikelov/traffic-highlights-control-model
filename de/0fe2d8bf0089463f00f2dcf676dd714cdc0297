@@ -1,0 +1,21 @@
+stage8/sumo/gui-settings.xml
+  s_8ee6f81a7b1093::t_d39e133f9ee37d 1-5
+stage8/watch.py
+  s_8ee6f81a7b1093::t_d39e133f9ee37d 1-66
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "de0fe2d8bf0089463f00f2dcf676dd714cdc0297",
+  "prompts": {},
+  "sessions": {
+    "s_8ee6f81a7b1093": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8df565f3-8c11-4ca3-a9dc-9046ef321486",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Aikol Koikelov <aikol.koikelov@railsware.com>"
+    }
+  }
+}
