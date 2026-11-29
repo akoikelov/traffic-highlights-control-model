@@ -1,0 +1,45 @@
+report/build_data.py
+  s_8ee6f81a7b1093::t_34f2e877a69a33 62-65
+stage8/sumo/mix_act_center.add.xml
+  s_8ee6f81a7b1093::t_ca0a5cb4490d3e 1-77
+stage8/sumo/mix_act_rest.add.xml
+  s_8ee6f81a7b1093::t_cb7756dbac5fd5 1-77
+stage8/sumo/peds_uneven.rou.xml
+  s_8ee6f81a7b1093::t_ca0a5cb4490d3e 1-140
+report/index.html
+  s_8ee6f81a7b1093::t_94da8bdcbdcec1 568-577
+  s_8ee6f81a7b1093::t_eaceb1e8c6bd46 337-351
+stage8/sumo/mix_act_but_kd.add.xml
+  s_8ee6f81a7b1093::t_cb7756dbac5fd5 1-80
+stage8/08_corridor_pedestrians.ipynb
+  s_8ee6f81a7b1093::t_34f2e877a69a33 1778-1779
+  s_8ee6f81a7b1093::t_1ba408f196b749 5,23,32,35-38,169,181,199,202-205,242,265,268-271,352,363,366-369,839,1182,1185-1188,1220,1229,1232-1235,1257,1274-1777,1780-1785
+stage8/corridor_peds.py
+  s_8ee6f81a7b1093::t_ca0a5cb4490d3e 84-86,90,92,99-100,129-130,132,134,211-213,221-224
+report/data.json
+  s_8ee6f81a7b1093::t_34f2e877a69a33 1
+report/report.html
+  s_8ee6f81a7b1093::t_70f137f3e10c3a 343-357,405,576-585
+stage8/output/corridor_mixed_runs.csv
+  s_8ee6f81a7b1093::t_e7aee93c3b15e7 1-19
+stage8/output/corridor_mixed_summary.csv
+  s_8ee6f81a7b1093::t_78adc1a9fb0f1b 1-7
+stage8/sumo/corridor_ped.net.xml
+  s_8ee6f81a7b1093::t_f55acd6a8f9f96 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2dafc6d4fdb85634e4624b6ed4bb2252314f1538",
+  "prompts": {},
+  "sessions": {
+    "s_8ee6f81a7b1093": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8df565f3-8c11-4ca3-a9dc-9046ef321486",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Aikol Koikelov <aikol.koikelov@railsware.com>"
+    }
+  }
+}
