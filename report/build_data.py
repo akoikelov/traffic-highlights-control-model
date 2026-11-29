@@ -59,6 +59,10 @@ p8 = ROOT / "stage8/output/corridor_ped_summary.csv"
 if p8.exists():
     D["stage8"] = pd.read_csv(p8).round(1).to_dict(orient="records")
 
+p8m = ROOT / "stage8/output/corridor_mixed_summary.csv"
+if p8m.exists():
+    D["stage8_mix"] = pd.read_csv(p8m).round(1).to_dict(orient="records")
+
 def clean(o):
     """NaN → null: в JSON для браузера NaN недопустим."""
     if isinstance(o, dict): return {str(k): clean(v) for k, v in o.items()}

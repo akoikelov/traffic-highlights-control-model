@@ -81,19 +81,23 @@ def chuy_edges(net, tid):
 # Потоки
 # ----------------------------------------------------------------------------
 def write_pedestrians(net, corridor, per_hour, end=4200, out=WORK / "peds.rou.xml"):
-    """У каждого светофора 3 пешеходных маршрута (в обе стороны), по per_hour человек в час на маршрут:
+    """У каждого светофора 3 пешеходных маршрута (в обе стороны), по per_hour человек в час на маршрут.
+    per_hour — одно число для всех светофоров или словарь {tls: число}, если у перекрёстков разный поток.
+    Маршруты:
         через Чуй (с северной стороны на южную), вдоль Чуй по южной стороне, вдоль Чуй по северной стороне
         (два последних пересекают поперечную улицу)."""
     lines, k = ['<routes>'], 0
+    level = per_hour if isinstance(per_hour, dict) else {t: per_hour for t in corridor["tls"]}
     for tid in corridor["tls"]:
+        per_hour_here = level.get(tid, 0)
         e = chuy_edges(net, tid)
         routes = [(e.get("W_in"), e.get("E_out")), (e.get("E_in"), e.get("E_out")), (e.get("W_in"), e.get("W_out"))]
         for a, b in routes:
             if not a or not b or a == b:
                 continue
             for src, dst in ((a, b), (b, a)):
-                if per_hour / 2 >= 1:
-                    lines.append(f'    <personFlow id="ped{k}" begin="0" end="{end}" personsPerHour="{per_hour / 2:.0f}" '
+                if per_hour_here / 2 >= 1:
+                    lines.append(f'    <personFlow id="ped{k}" begin="0" end="{end}" personsPerHour="{per_hour_here / 2:.0f}" '
                                  f'departPos="random">\n        <walk from="{src}" to="{dst}" arrivalPos="random"/>\n    </personFlow>')
                 k += 1
     lines.append('</routes>')
@@ -122,8 +126,12 @@ def is_main(d, s):
 
 
 def write_programs(net, corridor, kind="static", out=WORK / "programs.add.xml"):
+    """kind — 'static' или 'actuated' для всех светофоров, или словарь {tls: 'static'/'actuated'},
+    если у разных светофоров разный тип (смешанная схема)."""
     lines = ['<additional>']
+    kinds = kind if isinstance(kind, dict) else {t: kind for t in corridor["tls"]}
     for tid in corridor["tls"]:
+        kind = kinds.get(tid, "static")
         ph = phases_of(net, tid)
         lines.append(f'    <tlLogic id="{tid}" type="{kind}" programID="ctrl" offset="0">')
         if kind == "actuated":
@@ -200,7 +208,9 @@ class MaxPressure:
 # Запуск
 # ----------------------------------------------------------------------------
 def run(net, corridor, cross, demand, buses, peds, stops_file, programs, controller="fixed", offsets=None,
-        ped_weight=0.0, ped_max_wait=None, seed=1, end=4200, warmup=600, label="run"):
+        ped_weight=0.0, ped_max_wait=None, seed=1, end=4200, warmup=600, label="run", mp_tls=None):
+    """controller='maxpressure' — Max-Pressure на светофорах mp_tls (по умолчанию на всех).
+    ped_max_wait — число для всех или словарь {tls: секунды} («гарантия пешеходу»; None = без гарантии)."""
     trip = WORK / f"trip_{label}.xml"
     traci.start([str(BIN / "sumo"), "-n", NET, "-r", f"{demand},{buses},{peds}", "-a", f"{stops_file},{programs}",
                  "--seed", str(seed), "-e", str(end), "--time-to-teleport", "300", "--tripinfo-output", str(trip),
@@ -208,8 +218,10 @@ def run(net, corridor, cross, demand, buses, peds, stops_file, programs, control
     conn = traci.getConnection(label)
     if offsets:
         c6.apply_offsets(conn, net, offsets)
-    mps = [MaxPressure(conn, t, cross, ped_weight=ped_weight, ped_max_wait=ped_max_wait)
-           for t in corridor["tls"]] if controller == "maxpressure" else []
+    mp_set = list(corridor["tls"]) if mp_tls is None else list(mp_tls)
+    waits = ped_max_wait if isinstance(ped_max_wait, dict) else {t: ped_max_wait for t in mp_set}
+    mps = [MaxPressure(conn, t, cross, ped_weight=ped_weight, ped_max_wait=waits.get(t))
+           for t in mp_set] if controller == "maxpressure" else []
     xj = dict(zip(corridor["tls"], corridor["x_м"]))
     last_x, crossings_bus = {}, []
     try:

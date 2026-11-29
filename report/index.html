@@ -334,6 +334,21 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line);
         </ul>
       </div>
     </div>
+    <div class="two">
+      <div class="card">
+        <h3>Свой алгоритм для каждой секции?</h3>
+        <div class="chart-box tall"><canvas id="ch8b"></canvas></div>
+        <p class="caption">Людей у перекрёстков разное число: в центре 300, в середине 120, на востоке 40 в час на маршрут. Каждая точка это схема управления, лучшие находятся в левом нижнем углу.</p>
+      </div>
+      <div class="card read" style="align-content:start">
+        <h3>Что получилось</h3>
+        <ul class="plain">
+          <li>Идея «беречь людей actuated-ом в центре, а на востоке ставить Max-Pressure» <b>не обогнала</b> единый actuated: машинам хуже (234 с против 183), а людям почти не лучше.</li>
+          <li>Наоборот («Max-Pressure в центре, actuated остальные») машинам чуть лучше всех (172 с), но люди в центре ждут дольше.</li>
+          <li>Actuated <b>уже сам подстраивается</b> под каждый перекрёсток по своим датчикам, поэтому разные алгоритмы для разных секций ему не нужны. А на стыках разных логик теряется время.</li>
+        </ul>
+      </div>
+    </div>
   </section>
 
   <section id="outcome">
@@ -550,6 +565,16 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line);
       backgroundColor: cols.map(c => css(c)) }] },
       options: baseOpts({ indexAxis: "y", plugins: { legend: { display: false } },
         scales: { x: { ticks: { color: css("--muted") }, grid: { color: css("--line") }, beginAtZero: true }, y: { ticks: { color: css("--ink") }, grid: { display: false } } } }) });
+    if (D.stage8_mix) {
+      const mc = ["--c4", "--c5", "--wait", "--c3", "--muted", "--c1"];
+      make("ch8b", { type: "scatter", data: { datasets: D.stage8_mix.map((r, i) => ({ label: r["схема"],
+        data: [{ x: r["потери_машин_с"], y: r["пешеход_ожидание_с"] }], backgroundColor: css(mc[i % mc.length]),
+        borderColor: css("--ink"), borderWidth: 1, pointRadius: 9, pointHoverRadius: 11 })) },
+        options: baseOpts({ plugins: { legend: { position: "bottom", labels: { color: css("--ink"), boxWidth: 10, font: { size: 11 } } },
+            tooltip: { callbacks: { label: c => `${c.dataset.label}: машины ${fmt(c.parsed.x)} с, люди ${fmt(c.parsed.y)} с` } } },
+          scales: { x: { title: { display: true, text: "потери машины, с (левее лучше)", color: css("--muted") }, ticks: { color: css("--muted") }, grid: { color: css("--line") } },
+                    y: { title: { display: true, text: "ожидание пешехода, с (ниже лучше)", color: css("--muted") }, ticks: { color: css("--muted") }, grid: { color: css("--line") } } } }) });
+    }
   }
 
   // ---------- Диаграмма время—путь ----------

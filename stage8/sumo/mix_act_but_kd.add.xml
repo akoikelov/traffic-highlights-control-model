@@ -1,0 +1,80 @@
+<additional>
+    <tlLogic id="278125658" type="actuated" programID="ctrl" offset="0">
+        <param key="max-gap" value="3.0"/>
+        <phase duration="36" minDur="15" maxDur="54" state="rrrrgGGggrrrrgGGggGrGr"/>
+        <phase duration="5" state="rrrrgGGggrrrrgGGggrrrr"/>
+        <phase duration="4" state="rrrryyyyyrrrryyyyyrrrr"/>
+        <phase duration="36" minDur="15" maxDur="54" state="gGggrrrrrgGggrrrrrrGrG"/>
+        <phase duration="5" state="gGggrrrrrgGggrrrrrrrrr"/>
+        <phase duration="4" state="yyyyrrrrryyyyrrrrrrrrr"/>
+    </tlLogic>
+    <tlLogic id="cluster_1824407744_244496790" type="actuated" programID="ctrl" offset="0">
+        <param key="max-gap" value="3.0"/>
+        <phase duration="36" minDur="15" maxDur="54" state="rrrGGgGGGgGrr"/>
+        <phase duration="5" state="rrrGGgGGGgrrr"/>
+        <phase duration="4" state="rrryyyyyyyrrr"/>
+        <phase duration="36" minDur="15" maxDur="54" state="gggrrrrrrrrGG"/>
+        <phase duration="5" state="gggrrrrrrrrrr"/>
+        <phase duration="4" state="yyyrrrrrrrrrr"/>
+    </tlLogic>
+    <tlLogic id="244496829" type="actuated" programID="ctrl" offset="0">
+        <param key="max-gap" value="3.0"/>
+        <phase duration="36" minDur="15" maxDur="54" state="gGGGgrrrrrrGGGggGrGr"/>
+        <phase duration="5" state="gGGGgrrrrrrGGGggrrrr"/>
+        <phase duration="4" state="yyyyyrrrrrryyyyyrrrr"/>
+        <phase duration="36" minDur="15" maxDur="54" state="rrrrrgGGGggrrrrrrGrG"/>
+        <phase duration="5" state="rrrrrgGGGggrrrrrrrrr"/>
+        <phase duration="4" state="rrrrryyyyyyrrrrrrrrr"/>
+    </tlLogic>
+    <tlLogic id="420611040" type="actuated" programID="ctrl" offset="0">
+        <param key="max-gap" value="3.0"/>
+        <phase duration="36" minDur="15" maxDur="54" state="gGGGggrrrrgGGGggrrrrrGrG"/>
+        <phase duration="5" state="gGGGggrrrrgGGGggrrrrrrrr"/>
+        <phase duration="4" state="yyyyyyrrrryyyyyyrrrrrrrr"/>
+        <phase duration="36" minDur="15" maxDur="54" state="rrrrrrgGggrrrrrrgGggGrGr"/>
+        <phase duration="5" state="rrrrrrgGggrrrrrrgGggrrrr"/>
+        <phase duration="4" state="rrrrrryyyyrrrrrryyyyrrrr"/>
+    </tlLogic>
+    <tlLogic id="429606966" type="actuated" programID="ctrl" offset="0">
+        <param key="max-gap" value="3.0"/>
+        <phase duration="31" minDur="15" maxDur="46" state="gGGGggrrrrgGGggrrrrrGrG"/>
+        <phase duration="5" state="gGGGggrrrrgGGggrrrrrrrr"/>
+        <phase duration="4" state="yyyyggrrrryyyggrrrrrrrr"/>
+        <phase duration="6" state="rrrrGGrrrrrrrGGrrrrrrrr"/>
+        <phase duration="4" state="rrrryyrrrrrrryyrrrrrrrr"/>
+        <phase duration="31" minDur="15" maxDur="46" state="rrrrrrgGggrrrrrgGggGrGr"/>
+        <phase duration="5" state="rrrrrrgGggrrrrrgGggrrrr"/>
+        <phase duration="4" state="rrrrrryyyyrrrrryyyyrrrr"/>
+    </tlLogic>
+    <tlLogic id="cluster_244486294_602375476" type="actuated" programID="ctrl" offset="0">
+        <param key="max-gap" value="3.0"/>
+        <phase duration="35" minDur="15" maxDur="52" state="gGGGggrrrrgGGGggrrrrrrGrrG"/>
+        <phase duration="5" state="gGGGggrrrrgGGGggrrrrrrrrrr"/>
+        <phase duration="5" state="yyyyyyrrrryyyyyyrrrrrrrrrr"/>
+        <phase duration="35" minDur="15" maxDur="52" state="rrrrrrgGggrrrrrrgGggGGrGGr"/>
+        <phase duration="5" state="rrrrrrgGggrrrrrrgGggrrrrrr"/>
+        <phase duration="5" state="rrrrrryyyyrrrrrryyyyrrrrrr"/>
+    </tlLogic>
+    <tlLogic id="joinedS_2383952456_244492435_244492685_cluster_244492436_244492759_431719323_431719325" type="static" programID="ctrl" offset="0">
+        <phase duration="15" state="rGGGgGGGggrrrrrgGGGggrrrrrrGrrGGrrGG"/>
+        <phase duration="5" state="rGGGgGGGggrrrrrgGGGggrrrrrrrrrrrrrrr"/>
+        <phase duration="6" state="rGGGyyyyyyrrrrryyyyyyrrrrrrrrrrrrrrr"/>
+        <phase duration="15" state="rGGGrrrrrrgGGggrrrrrrgGGGrrGGGrrGGrr"/>
+        <phase duration="5" state="rGGGrrrrrrgGGggrrrrrrgGGGrrrrrrrrrrr"/>
+        <phase duration="6" state="rGGGrrrrrryyyggrrrrrryyyyrrrrrrrrrrr"/>
+        <phase duration="6" state="rGGGrrrrrrrrrGGrrrrrrrrrrGGrrrrrrrrr"/>
+        <phase duration="6" state="ryyyrrrrrrrrryyrrrrrrrrrryyrrrrrrrrr"/>
+        <phase duration="15" state="GrrrrrrrrrrrrrrrrrrrrrrrrrrrGGGGGGGG"/>
+        <phase duration="5" state="Grrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"/>
+        <phase duration="6" state="yrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"/>
+    </tlLogic>
+    <tlLogic id="cluster_612158355_630733653" type="actuated" programID="ctrl" offset="0">
+        <param key="max-gap" value="3.0"/>
+        <phase duration="36" minDur="15" maxDur="54" state="gGGGgGGGggrrrrrrrrG"/>
+        <phase duration="5" state="gGGGgGGGggrrrrrrrrr"/>
+        <phase duration="4" state="yyyyyyyyyyrrrrrrrrr"/>
+        <phase duration="36" minDur="15" maxDur="54" state="rrrrrrrrrrgggGGGGGr"/>
+        <phase duration="5" state="rrrrrrrrrrgggGrrrrr"/>
+        <phase duration="4" state="rrrrrrrrrryyyyrrrrr"/>
+    </tlLogic>
+</additional>
