@@ -24,3 +24,9 @@ stage7/sumo/trip_*.xml
 stage6/sumo/gif_*.rou.xml
 stage6/sumo/ts_*.rou.xml
 stage7/sumo/watch_*
+stage8/sumo/trip_*.xml
+stage9/dataset/
+stage9/runs/
+stage9/scratch/
+stage9/models/yolo11n.pt
+stage9/sumo/

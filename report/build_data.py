@@ -55,6 +55,10 @@ if p7.exists():
     D["stage7_fit"] = pd.read_csv(ROOT / "stage7/output/pedestrian_fit.csv").round(1).to_dict(orient="records")
     D["stage7_moves"] = pd.read_csv(ROOT / "stage7/output/bus_delay_by_ped_level.csv", index_col=0).round(1).to_dict()
 
+p8 = ROOT / "stage8/output/corridor_ped_summary.csv"
+if p8.exists():
+    D["stage8"] = pd.read_csv(p8).round(1).to_dict(orient="records")
+
 def clean(o):
     """NaN → null: в JSON для браузера NaN недопустим."""
     if isinstance(o, dict): return {str(k): clean(v) for k, v in o.items()}

@@ -126,7 +126,7 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line);
   <nav class="toc" aria-label="Разделы">
     <div class="row">
       <a href="#idea">Идея</a><a href="#s1">1. Данные</a><a href="#s3">2–3. Модель</a><a href="#s4">4. Алгоритмы</a>
-      <a href="#s5">5. Нейросеть</a><a href="#s6">6. Коридор</a><a href="#s7" id="toc7">7. Пешеходы</a><a href="#outcome">Выводы</a><a href="#gloss">Словарь</a>
+      <a href="#s5">5. Нейросеть</a><a href="#s6">6. Коридор</a><a href="#s7" id="toc7">7. Пешеходы</a><a href="#s8">8. Коридор + люди</a><a href="#outcome">Выводы</a><a href="#gloss">Словарь</a>
     </div>
   </nav>
 
@@ -311,13 +311,38 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line);
     <div class="callout read" id="s7text"><p>Пешеходы заметно приблизили модель к реальным автобусам и объяснили загадку этапа 3. Они же сильно нагружают перекрёсток: потери машин выросли в разы, а выигрыш умных алгоритмов стал меньше, потому что часть времени светофора занята переходами.</p><p>При большом потоке людей (500 в час на маршрут) обычный Max-Pressure, который «не видит» пешеходов, заставляет их ждать в среднем около 190 с, а каждого десятого больше 9 минут. <b>Max-Pressure, который учитывает ждущих у переходов людей</b>, держит их ожидание на уровне обычного светофора (около 80 с) и при этом лучший для машин и автобусов.</p></div>
   </section>
 
+  <section id="s8">
+    <div class="stage-head"><span class="eyebrow">Этап 8 · коридор с пешеходами</span><h2>Что хорошо для одного перекрёстка, может навредить коридору</h2>
+      <p class="read muted">Добавили пешеходов во все перекрёстки коридора Чуй: по 150 человек в час на каждый из трёх маршрутов у светофора (через Чуй и вдоль Чуй), около 3600 переходов в час на участок.</p></div>
+    <div class="two">
+      <div class="card">
+        <div class="controls" role="group" aria-label="Метрика коридора с пешеходами"><span class="label">Показать:</span>
+          <button class="chip" data-m8="потери_машин_с" aria-pressed="true">Потери машин</button>
+          <button class="chip" data-m8="пешеход_ожидание_с" aria-pressed="false">Ожидание пешехода</button>
+          <button class="chip" data-m8="автобус_коридор_с" aria-pressed="false">Автобус</button>
+          <button class="chip" data-m8="не_въехали" aria-pressed="false">Не въехали</button></div>
+        <div class="chart-box tall"><canvas id="ch8"></canvas></div>
+        <p class="caption">Час пик, 150 пешеходов в час на маршрут. «Не въехали» показывает, сколько машин за час так и не смогли попасть в коридор из-за очередей.</p>
+      </div>
+      <div class="card read" style="align-content:start">
+        <h3>Что получилось</h3>
+        <ul class="plain">
+          <li><b>Лучший баланс даёт actuated:</b> меньше всего потерь машин, почти все въезжают, а пешеходы ждут столько же, сколько при обычном светофоре (около 40 с).</li>
+          <li><b>Max-Pressure</b> почти так же хорош для машин, но люди ждут дольше: в среднем 50 с, а каждый десятый больше 1,5 минут.</li>
+          <li><b>«Взвешивать» пешеходов в Max-Pressure</b>, как на этапе 7, в коридоре плохо: потери машин выросли в 2,5 раза, а люди почти ничего не выиграли. У восьми перекрёстков почти всегда кто-то ждёт, светофоры часто переключаются, и каждое переключение съедает 9–11 секунд.</li>
+          <li><b>«Гарантия пешеходу»</b> (переключить, если человек ждёт дольше 60 с) работает лучше «веса», это разумный компромисс.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
   <section id="outcome">
     <div class="stage-head"><span class="eyebrow">Итог</span><h2>Что бы мы посоветовали для пр. Чуй</h2></div>
     <div class="card recs read">
       <div><p><b>Сначала короткий цикл.</b> В модели перекрёстку Чуй × Лермонтова лучше подходит цикл 60–90 с, а не длинный. Пересчёт фиксированной программы по формуле Вебстера ничего не стоит и уже даёт большую часть выигрыша.</p></div>
       <div><p><b>Проверить «бутылочные горлышки» коридора.</b> Каждому перекрёстку должно хватать зелёного на его поток. В модели это Курманжан Датка на восток. Пока такое место есть, «зелёная волна» не помогает.</p></div>
       <div><p><b>Адаптивное управление, где поток меняется.</b> Простой Max-Pressure по очередям дал самый большой выигрыш и легко объясняется. Нейросеть не обогнала его на одном перекрёстке.</p></div>
-      <div><p><b>Учитывать пешеходов.</b> Умный светофор должен видеть людей у переходов (камера или кнопка), иначе экономия машинного времени достаётся за счёт пешеходов.</p></div>
+      <div><p><b>Учитывать пешеходов, но аккуратно.</b> Умный светофор должен видеть людей у переходов (камера или кнопка), иначе экономия машинного времени достаётся за счёт пешеходов. В коридоре лучше давать людям гарантию максимального ожидания, чем «взвешивать» их вместе с машинами, а простой actuated оказался самым сбалансированным.</p></div>
       <div><p><b>Посчитать машины и людей.</b> Главная неизвестная модели это реальные потоки. 15 минут ручного подсчёта на каждом подходе в час пик сделают все выводы намного надёжнее.</p></div>
     </div>
     <div class="two">
@@ -513,6 +538,20 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line);
         scales: { x: { ticks: { color: css("--muted") }, grid: { display: false } }, y: { ticks: { color: css("--muted") }, grid: { color: css("--line") }, beginAtZero: true } } }) });
   }
 
+  let m8 = "потери_машин_с";
+  function draw8() {
+    const sec = document.getElementById("s8");
+    if (!D.stage8) { sec.hidden = true; document.querySelector('a[href="#s8"]').hidden = true; return; }
+    const names = ["Без координации", "Волна от Optuna", "Actuated", "Max-Pressure", "Max-Pressure + люди (0,3)",
+                   "Max-Pressure + люди (1)", "Max-Pressure + гарантия 60 с"];
+    const cols = ["--c1", "--c3", "--c4", "--c5", "--c6", "--muted", "--wait"];
+    const rows = names.map(n => D.stage8.find(r => r["пешеходов_на_маршрут"] === 150 && r["способ"] === n));
+    make("ch8", { type: "bar", data: { labels: names, datasets: [{ label: m8, data: rows.map(r => r ? r[m8] : null),
+      backgroundColor: cols.map(c => css(c)) }] },
+      options: baseOpts({ indexAxis: "y", plugins: { legend: { display: false } },
+        scales: { x: { ticks: { color: css("--muted") }, grid: { color: css("--line") }, beginAtZero: true }, y: { ticks: { color: css("--ink") }, grid: { display: false } } } }) });
+  }
+
   // ---------- Диаграмма время—путь ----------
   let tsCase = "none", tsLoad = "light";
   function drawTS() {
@@ -554,11 +593,12 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line);
   wire("data-m4", v => { m4 = v; draw4(); });
   wire("data-s6", v => { s6scen = v; draw6(); });
   wire("data-m7", v => { m7 = v; draw7(); });
+  wire("data-m8", v => { m8 = v; draw8(); });
   wire("data-ts", v => { tsCase = v; drawTS(); });
   wire("data-tsl", v => { tsLoad = v; drawTS(); });
 
   function drawAll() {   // каждый блок рисуется отдельно: ошибка в одном не ломает остальные
-    for (const f of [drawMap, drawHourly, drawCal, draw4, drawRL, draw6, draw7, drawTS]) {
+    for (const f of [drawMap, drawHourly, drawCal, draw4, drawRL, draw6, draw7, draw8, drawTS]) {
       try { f(); } catch (e) { console.error(f.name, e); }
     }
   }

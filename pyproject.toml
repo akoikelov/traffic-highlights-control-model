@@ -24,4 +24,5 @@ dependencies = [
     "stable-baselines3>=2.9.2",
     "sumolib>=1.28.0",
     "traci>=1.28.0",
+    "ultralytics>=8.4.220",
 ]
