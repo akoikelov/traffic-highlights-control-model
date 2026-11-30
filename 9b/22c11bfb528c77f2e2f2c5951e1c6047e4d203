@@ -1,0 +1,71 @@
+stage9/network.py
+  s_8ee6f81a7b1093::t_4c9acffd45cc85 1-171,185-200,202-203,205-237,239-299,302
+  s_8ee6f81a7b1093::t_492f2405a6f386 172-184,201,204
+  s_8ee6f81a7b1093::t_7e7574d53ab5bc 238
+  s_8ee6f81a7b1093::t_3dcd0055bc49ba 300-301
+stage9/09b_network_pedestrians.ipynb
+  s_8ee6f81a7b1093::t_1e30885aad2903 1-941,953-977
+  s_8ee6f81a7b1093::t_7133f484106e19 942-952
+report/data.json
+  s_8ee6f81a7b1093::t_7133f484106e19 1
+README.md
+  s_8ee6f81a7b1093::t_fd7de7f57a0185 30,198-200
+  s_8ee6f81a7b1093::t_d3607b8da68650 87-93,196-197
+report/index.html
+  s_8ee6f81a7b1093::t_0aaf5fb5aa6dbd 709
+  s_8ee6f81a7b1093::t_4065f27399cc28 389-407
+  s_8ee6f81a7b1093::t_043f9c005fddd3 655-666
+  s_8ee6f81a7b1093::t_49c2ec48caf05e 368-388,413-414
+  s_8ee6f81a7b1093::t_f29dff044880ec 411
+  s_8ee6f81a7b1093::t_5979c5262b96d5 710
+  s_8ee6f81a7b1093::t_ca10e6dc220720 408-410,412
+  s_8ee6f81a7b1093::t_7564c994e75a80 642-654
+  s_8ee6f81a7b1093::t_7a8f40b97e3c8f 715
+  s_8ee6f81a7b1093::t_c547e344b6d8c9 129
+.gitignore
+  s_8ee6f81a7b1093::t_0508071252b522 35
+  s_8ee6f81a7b1093::t_d3607b8da68650 33-34
+stage9/watch.py
+  s_8ee6f81a7b1093::t_a4e4a20e27701e 1-55
+stage9/output/network_ped_runs.csv
+  s_8ee6f81a7b1093::t_1e30885aad2903 1-22
+report/build_data.py
+  s_8ee6f81a7b1093::t_d3607b8da68650 66-69
+  s_8ee6f81a7b1093::t_7133f484106e19 70-73
+report/report.html
+  s_8ee6f81a7b1093::t_0508071252b522 414-418
+  s_8ee6f81a7b1093::t_015bd013220de8 135,374-394,419-420,650-660,717
+  s_8ee6f81a7b1093::t_fd7de7f57a0185 395-413,467,661-673,718,723
+  s_8ee6f81a7b1093::t_415faa16370100 674
+stage9/output/network_ped_summary.csv
+  s_8ee6f81a7b1093::t_1e30885aad2903 1-8
+stage9/network_peds.py
+  s_8ee6f81a7b1093::t_50f3423a9909db 37-38,103-104
+  s_8ee6f81a7b1093::t_076befb17e454b 1-36,39-102,105-162
+stage9/make_gif.py
+  s_8ee6f81a7b1093::t_7509a1d831d206 1-142
+stage9/09_chuy_kiev_network.ipynb
+  s_8ee6f81a7b1093::t_5527cdb5e321d0 1-2313
+stage9/output/network.json
+  s_8ee6f81a7b1093::t_5b3b2cb8f39981 1-11
+stage9/output/network_runs.csv
+  s_8ee6f81a7b1093::t_1e2b052fbb67d4 1-28
+stage9/output/network_summary.csv
+  s_8ee6f81a7b1093::t_8835bdc30de91d 1-10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9b22c11bfb528c77f2e2f2c5951e1c6047e4d203",
+  "prompts": {},
+  "sessions": {
+    "s_8ee6f81a7b1093": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8df565f3-8c11-4ca3-a9dc-9046ef321486",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Aikol Koikelov <aikol.koikelov@railsware.com>"
+    }
+  }
+}
