@@ -27,7 +27,7 @@
 | 6 | Коридор из 7 светофоров на пр. Чуй, «зелёная волна» | ✅ | [`stage6/06_corridor.ipynb`](stage6/06_corridor.ipynb) |
 | 7 | Пешеходы на перекрёстке Чуй × Лермонтова | ✅ | [`stage7/07_pedestrians.ipynb`](stage7/07_pedestrians.ipynb) |
 | 8 | Пешеходы в коридоре пр. Чуй | ✅ | [`stage8/08_corridor_pedestrians.ipynb`](stage8/08_corridor_pedestrians.ipynb) |
-| 9 | Сеть из двух улиц: пр. Чуй + ул. Киевская (и с пешеходами) | ✅ | [`stage9/09_chuy_kiev_network.ipynb`](stage9/09_chuy_kiev_network.ipynb), [`09b_network_pedestrians.ipynb`](stage9/09b_network_pedestrians.ipynb) |
+| 9 | Сеть из двух улиц: пр. Чуй + ул. Киевская (и с пешеходами) | ✅ | [`stage9/09_chuy_kiev_network.ipynb`](stage9/09_chuy_kiev_network.ipynb), [`09b_network_pedestrians.ipynb`](stage9/09b_network_pedestrians.ipynb), [`09c_bus_priority.ipynb`](stage9/09c_bus_priority.ipynb) |
 
 Ноутбуки написаны для новичков: каждый шаг объясняется простыми словами.
 
@@ -196,6 +196,7 @@ uv run sumo-gui -c sumo/peak.sumocfg --gui-settings-file sumo/gui-settings.xml
 ├── stage9/                         сеть «Чуй + Киевская»
 │   ├── 09_chuy_kiev_network.ipynb
 │   ├── 09b_network_pedestrians.ipynb
+│   ├── 09c_bus_priority.ipynb      приоритет автобусам
 │   ├── network.py                  сеть с автобусной полосой, потоки, навигатор, запуск
 │   └── network_peds.py             то же с тротуарами и пешеходами
 ├── report/                         интерактивный отчёт (index.html + данные и анимации)

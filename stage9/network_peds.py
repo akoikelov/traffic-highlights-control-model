@@ -169,4 +169,100 @@ def run(net, tls, cross, demand, buses, peds, stops_file, programs, controller="
             "пешеход_через_Киевскую_с": walks.loc[walks["kind"] == "Kx", "timeLoss"].mean() if len(walks) else np.nan,
             "пешеход_вдоль_улиц_с": walks.loc[walks["kind"].str[1] == "a", "timeLoss"].mean() if len(walks) else np.nan,
             "проехало_машин": len(cars), "прошло_пешеходов": len(walks), "не_въехали": not_entered,
-            "доля_на_Киевской": len(seen["Киевская"]) / max(1, len(seen["Киевская"]) + len(seen["Чуй"]))}
+            "доля_на_Киевской": len(seen["Киевская"]) / max(1, len(seen["Киевская"]) + len(seen["Чуй"])),
+            **{f"автобус_{k}_с": v for k, v in bus_total.items()}}
+
+
+# ----------------------------------------------------------------------------
+# Приоритет общественному транспорту (TSP, transit signal priority)
+# ----------------------------------------------------------------------------
+def approaching_buses(conn, lane, max_dist=150):
+    """Автобусы на полосе, которые едут к стоп-линии (не стоят на остановке) и находятся ближе max_dist метров.
+    Возвращает список (расстояние до стоп-линии, скорость)."""
+    out = []
+    length = conn.lane.getLength(lane)
+    for v in conn.lane.getLastStepVehicleIDs(lane):
+        if v.startswith("bus") and not conn.vehicle.isAtBusStop(v):
+            d = length - conn.vehicle.getLanePosition(v)
+            if d <= max_dist:
+                out.append((d, conn.vehicle.getSpeed(v)))
+    return out
+
+
+class MaxPressureBus(cp.MaxPressure):
+    """Max-Pressure с приоритетом автобусам: каждый автобус, подъезжающий к перекрёстку
+    (ближе 150 м, не на остановке), добавляет к давлению своей фазы bus_weight «машин».
+    Автобус везёт десятки людей, поэтому его время дороже времени одной машины."""
+    default_weight = 10
+
+    def __init__(self, *args, bus_weight=None, **kw):
+        super().__init__(*args, **kw)
+        self.bus_weight = bus_weight if bus_weight is not None else type(self).default_weight
+
+    def pressure(self, k):
+        total = super().pressure(k)
+        state, seen = self.phases[k][1], set()
+        for i, lk in enumerate(self.links):
+            if lk and state[i] in "Gg" and not lk[0][0].startswith(":") and lk[0][0] not in seen:
+                seen.add(lk[0][0])
+                total += self.bus_weight * len(approaching_buses(self.conn, lk[0][0]))
+        return total
+
+
+class GreenExtension:
+    """Приоритет для обычного или actuated светофора: если на зелёной полосе к перекрёстку подъезжает
+    автобус и зелёный закончится раньше, чем он доедет, продлеваем зелёный (не больше чем на max_ext с
+    и не больше одного раза за фазу). Так работает большинство реальных систем приоритета."""
+    def __init__(self, conn, tid, max_ext=15):
+        self.conn, self.tid, self.max_ext = conn, tid, max_ext
+        logic = conn.trafficlight.getAllProgramLogics(tid)[-1]
+        self.phases = [(p.duration, p.state) for p in logic.phases]
+        self.links = conn.trafficlight.getControlledLinks(tid)
+        self.extended_phase = None
+
+    def step(self, now):
+        tl = self.conn.trafficlight
+        k = tl.getPhase(self.tid)
+        d, state = self.phases[k]
+        if not cp.is_main(d, state):
+            self.extended_phase = None
+            return
+        if self.extended_phase == (k, tl.getNextSwitch(self.tid)):
+            return
+        remaining = tl.getNextSwitch(self.tid) - now
+        need = 0.0
+        for i, lk in enumerate(self.links):
+            if lk and state[i] in "Gg" and not lk[0][0].startswith(":"):
+                for dist, speed in approaching_buses(self.conn, lk[0][0]):
+                    need = max(need, dist / max(speed, 4.0) + 2)
+        if remaining < need <= remaining + self.max_ext:
+            tl.setPhaseDuration(self.tid, need)
+            self.extended_phase = (k, tl.getNextSwitch(self.tid))
+
+
+def run_tsp(net, tls, cross, demand, buses, peds, stops_file, programs, mode, seed=1, end=4200, warmup=600,
+            label="tsp", junction_x=None, rerouting=0.3, bus_weight=10):
+    """Как run(), но с приоритетом автобусам. mode: 'mp_bus' (Max-Pressure с весом автобусов)
+    или 'extend' (продление зелёного поверх программ из файла programs)."""
+    import traci as _traci
+    orig = cp.MaxPressure
+    if mode == "mp_bus":
+        MaxPressureBus.default_weight = bus_weight
+        cp.MaxPressure = MaxPressureBus                       # run() создаёт контроллеры через cp.MaxPressure
+        try:
+            return run(net, tls, cross, demand, buses, peds, stops_file, programs, controller="maxpressure",
+                       seed=seed, end=end, warmup=warmup, label=label, junction_x=junction_x, rerouting=rerouting)
+        finally:
+            cp.MaxPressure = orig
+
+    class _Ext(orig):                                         # «контроллер», который только продлевает зелёный
+        def __init__(self, conn, tid, cross, **kw):
+            self.ext = GreenExtension(conn, tid)
+        def step(self, now):
+            self.ext.step(now)
+    cp.MaxPressure = _Ext
+    try:
+        return run(net, tls, cross, demand, buses, peds, stops_file, programs, controller="maxpressure",
+                   seed=seed, end=end, warmup=warmup, label=label, junction_x=junction_x, rerouting=rerouting)
+    finally:
+        cp.MaxPressure = orig

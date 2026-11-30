@@ -410,6 +410,23 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line);
       <div class="table-wrap"><table id="t9mix"></table></div>
       <p class="caption">Ожидание пешеходов посчитано отдельно: тех, кто переходит Чуй, и тех, кто идёт вдоль улиц (пересекая поперечные). 150 пешеходов в час на маршрут, у 30% водителей навигатор, среднее по трём повторам. Max-Pressure не мешает людям, переходящим Чуй, а помогает им: он чаще даёт зелёный поперечным улицам, а вместе с ними и переходу через Чуй. Немного хуже при нём тем, кто идёт вдоль. Смешанные схемы не обогнали единые.</p>
     </div>
+    <div class="two">
+      <div class="card">
+        <h3>Приоритет автобусам</h3>
+        <div class="chart-box tall"><canvas id="ch9bus"></canvas></div>
+        <p class="caption">Время автобуса через весь участок (среднее по четырём направлениям) и потери времени машины. Сеть с пешеходами, у 30% водителей навигатор, 3 повтора.</p>
+      </div>
+      <div class="card read" style="align-content:start">
+        <h3>Что получилось</h3>
+        <ul class="plain">
+          <li><b>Max-Pressure с приоритетом</b> (подъезжающий автобус весит как 10 машин): автобус быстрее на 7% по сравнению с обычным Max-Pressure, на 12% по сравнению с actuated и на 37% по сравнению с обычными светофорами. Машины при этом не страдают, а пешеходы ждут столько же.</li>
+          <li>Сильнее всего выигрывают самые медленные направления: Чуй на запад и Киевская на восток.</li>
+          <li>Вес 30 не лучше веса 10: автобусов немного, и они и так почти всегда «перевешивают» очередь.</li>
+          <li><b>Продление зелёного</b> поверх actuated почти не помогло (−1%). Автобус теряет время в очередях и на остановках, а не потому, что «чуть-чуть не успел».</li>
+          <li>Положение автобусов городу уже известно по их GPS-трекерам, поэтому приоритет можно строить на этих данных.</li>
+        </ul>
+      </div>
+    </div>
     <div class="card">
       <h3>Симуляция: центр сети с пешеходами, час пик</h3>
       <img class="gif" src="network_peds.gif" alt="Анимация сети Чуй и Киевская с пешеходами: обычные светофоры, actuated и Max-Pressure на одних и тех же машинах и людях" loading="lazy">
@@ -657,6 +674,15 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line);
              ticks: { color: css("--muted") }, grid: { color: css("--line") }, beginAtZero: m9 !== "доля_на_Киевской" } } }) });
   }
 
+  function draw9bus() {
+    if (!D.stage9_bus) { document.getElementById("ch9bus").closest(".two").hidden = true; return; }
+    const rows = D.stage9_bus, cols = ["--c1", "--c4", "--c5", "--c6", "--wait", "--muted"];
+    make("ch9bus", { type: "bar", data: { labels: rows.map(r => r["вариант"]), datasets: [
+      { label: "автобус через участок, с", data: rows.map(r => r["автобус_весь_участок_с"]), backgroundColor: rows.map((_, i) => css(cols[i % cols.length])) },
+      { label: "потери машины, с", data: rows.map(r => r["потери_машин_с"]), backgroundColor: css("--line") }] },
+      options: baseOpts({ indexAxis: "y", plugins: { legend: { position: "bottom", labels: { color: css("--ink"), boxWidth: 10, font: { size: 11 } } } },
+        scales: { x: { ticks: { color: css("--muted") }, grid: { color: css("--line") }, beginAtZero: true }, y: { ticks: { color: css("--ink"), font: { size: 10 } }, grid: { display: false } } } }) });
+  }
   function draw9mix() {
     const t = document.getElementById("t9mix");
     if (!D.stage9_mix) { t.closest(".card").hidden = true; return; }
@@ -725,7 +751,7 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line);
   wire("data-tsl", v => { tsLoad = v; drawTS(); });
 
   function drawAll() {   // каждый блок рисуется отдельно: ошибка в одном не ломает остальные
-    for (const f of [drawMap, drawHourly, drawCal, draw4, drawRL, draw6, draw7, draw8, draw9, draw9p, draw9mix, drawTS]) {
+    for (const f of [drawMap, drawHourly, drawCal, draw4, drawRL, draw6, draw7, draw8, draw9, draw9p, draw9mix, draw9bus, drawTS]) {
       try { f(); } catch (e) { console.error(f.name, e); }
     }
   }
