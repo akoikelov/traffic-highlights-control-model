@@ -406,6 +406,11 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line);
       </div>
     </div>
     <div class="card">
+      <h3>Кому из пешеходов хуже, и помогает ли смешанная схема</h3>
+      <div class="table-wrap"><table id="t9mix"></table></div>
+      <p class="caption">Ожидание пешеходов посчитано отдельно: тех, кто переходит Чуй, и тех, кто идёт вдоль улиц (пересекая поперечные). 150 пешеходов в час на маршрут, у 30% водителей навигатор, среднее по трём повторам. Max-Pressure не мешает людям, переходящим Чуй, а помогает им: он чаще даёт зелёный поперечным улицам, а вместе с ними и переходу через Чуй. Немного хуже при нём тем, кто идёт вдоль. Смешанные схемы не обогнали единые.</p>
+    </div>
+    <div class="card">
       <h3>Симуляция: центр сети с пешеходами, час пик</h3>
       <img class="gif" src="network_peds.gif" alt="Анимация сети Чуй и Киевская с пешеходами: обычные светофоры, actuated и Max-Pressure на одних и тех же машинах и людях" loading="lazy">
       <p class="caption">Сверху вниз: обычные светофоры, actuated, Max-Pressure. Вверху каждой полосы Чуй, внизу Киевская, жёлтым показана встречная автобусная полоса. Серые точки это идущие пешеходы, малиновые это ждущие. При обычных светофорах в среднем стоит вдвое больше машин, чем при Max-Pressure, а людей ждёт примерно столько же.</p>
@@ -652,6 +657,14 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line);
              ticks: { color: css("--muted") }, grid: { color: css("--line") }, beginAtZero: m9 !== "доля_на_Киевской" } } }) });
   }
 
+  function draw9mix() {
+    const t = document.getElementById("t9mix");
+    if (!D.stage9_mix) { t.closest(".card").hidden = true; return; }
+    const cols = [["потери_машин_с", "Потери машины, с"], ["автобус_весь_участок_с", "Автобус, с"],
+                  ["пешеход_через_Чуй_с", "Пешеход через Чуй, с"], ["пешеход_вдоль_улиц_с", "Пешеход вдоль улиц, с"]];
+    t.innerHTML = `<tr><th>Схема</th>${cols.map(c => `<th class="num">${c[1]}</th>`).join("")}</tr>` +
+      D.stage9_mix.map(r => `<tr><td>${r["схема"]}</td>${cols.map(c => `<td class="num">${fmt(r[c[0]])}</td>`).join("")}</tr>`).join("");
+  }
   let m9p = "потери_машин_с";
   function draw9p() {
     if (!D.stage9_ped) return;
@@ -712,7 +725,7 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line);
   wire("data-tsl", v => { tsLoad = v; drawTS(); });
 
   function drawAll() {   // каждый блок рисуется отдельно: ошибка в одном не ломает остальные
-    for (const f of [drawMap, drawHourly, drawCal, draw4, drawRL, draw6, draw7, draw8, draw9, draw9p, drawTS]) {
+    for (const f of [drawMap, drawHourly, drawCal, draw4, drawRL, draw6, draw7, draw8, draw9, draw9p, draw9mix, drawTS]) {
       try { f(); } catch (e) { console.error(f.name, e); }
     }
   }

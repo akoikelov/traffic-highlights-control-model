@@ -71,6 +71,10 @@ p9p = ROOT / "stage9/output/network_ped_summary.csv"
 if p9p.exists():
     D["stage9_ped"] = pd.read_csv(p9p).round(2).to_dict(orient="records")
 
+p9m = ROOT / "stage9/output/network_mix_summary.csv"
+if p9m.exists():
+    D["stage9_mix"] = pd.read_csv(p9m).round(1).to_dict(orient="records")
+
 def clean(o):
     """NaN → null: в JSON для браузера NaN недопустим."""
     if isinstance(o, dict): return {str(k): clean(v) for k, v in o.items()}

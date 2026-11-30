@@ -77,12 +77,14 @@ def write_pedestrians(net, tls, per_hour, end=4200, out=WORK / "peds.rou.xml"):
         if "W_in" not in e:                           # односторонняя Киевская: только вдоль по южной стороне и поперёк
             cand = [(e.get("E_in"), e.get("E_out"))]
         q = level.get(r["tls"], 0)
-        for a, b in cand:
+        street = "C" if r["улица"] == "Чуй" else "K"           # в id потока пишем улицу и тип маршрута,
+        kinds = ["x", "a", "a"] if "W_in" in e else ["a"]       # чтобы потом считать ожидание отдельно
+        for (a, b), kind in zip(cand, kinds):
             if not a or not b or a == b:
                 continue
             for src, dst in ((a, b), (b, a)):
                 if q / 2 >= 1:
-                    lines.append(f'    <personFlow id="ped{k}" begin="0" end="{end}" personsPerHour="{q / 2:.0f}" '
+                    lines.append(f'    <personFlow id="ped{street}{kind}{k}" begin="0" end="{end}" personsPerHour="{q / 2:.0f}" '
                                  f'departPos="random">\n        <walk from="{src}" to="{dst}" arrivalPos="random"/>\n    </personFlow>')
                 k += 1
     lines.append('</routes>')
@@ -96,7 +98,8 @@ def write_programs(net, tls, kind="static", out=WORK / "programs_ped.add.xml"):
 
 
 def run(net, tls, cross, demand, buses, peds, stops_file, programs, controller="fixed", ped_max_wait=None,
-        rerouting=0.3, seed=1, end=4200, warmup=600, label="run", junction_x=None):
+        rerouting=0.3, seed=1, end=4200, warmup=600, label="run", junction_x=None, mp_tls=None):
+    """mp_tls — список светофоров под Max-Pressure (по умолчанию все, если controller='maxpressure')."""
     trip = WORK / f"trip_{label}.xml"
     args = [str(nw.BIN / "sumo"), "-n", NET_PED, "-r", f"{demand},{buses},{peds}", "-a", f"{stops_file},{programs}",
             "--seed", str(seed), "-e", str(end), "--time-to-teleport", "300", "--tripinfo-output", str(trip),
@@ -107,7 +110,8 @@ def run(net, tls, cross, demand, buses, peds, stops_file, programs, controller="
                  "--device.rerouting.adaptation-steps", "18"]
     traci.start(args, label=label)
     conn = traci.getConnection(label)
-    mps = [cp.MaxPressure(conn, t, cross, ped_max_wait=ped_max_wait) for t in tls["tls"]] if controller == "maxpressure" else []
+    mp_set = list(tls["tls"]) if mp_tls is None else list(mp_tls)
+    mps = [cp.MaxPressure(conn, t, cross, ped_max_wait=ped_max_wait) for t in mp_set] if controller == "maxpressure" else []
     last_x, crossings_bus = {}, []
     probes = nw.probe_edges(net)
     seen = {k: set() for k in probes}
@@ -141,8 +145,10 @@ def run(net, tls, cross, demand, buses, peds, stops_file, programs, controller="
         trips[c] = trips[c].astype(float)
     trips = trips[trips["depart"] > warmup]
     cars = trips[~trips["id"].str.startswith("bus")]
-    walks = pd.DataFrame([{"timeLoss": float(w.get("timeLoss"))} for p in root.iter("personinfo")
+    walks = pd.DataFrame([{"id": p.get("id"), "timeLoss": float(w.get("timeLoss"))} for p in root.iter("personinfo")
                           if float(p.get("depart")) > warmup for w in p.iter("walk")])
+    if len(walks):
+        walks["kind"] = walks["id"].str[3:5]          # «Cx» = через Чуй, «Kx» = через Киевскую, «Ca»/«Ka» = вдоль улицы
     seg = []
     cr = pd.DataFrame(crossings_bus, columns=["bus", "route", "j", "t"])
     for (bus, key), g in cr.groupby(["bus", "route"]):
@@ -158,5 +164,9 @@ def run(net, tls, cross, demand, buses, peds, stops_file, programs, controller="
             "автобус_весь_участок_с": bus_total.mean() if len(bus_total) else np.nan,
             "пешеход_ожидание_с": walks["timeLoss"].mean() if len(walks) else np.nan,
             "пешеход_ожидание_p90_с": walks["timeLoss"].quantile(0.9) if len(walks) else np.nan,
+            "пешеход_через_Чуй_с": walks.loc[walks["kind"] == "Cx", "timeLoss"].mean() if len(walks) else np.nan,
+            "пешеход_через_Чуй_p90_с": walks.loc[walks["kind"] == "Cx", "timeLoss"].quantile(0.9) if len(walks) else np.nan,
+            "пешеход_через_Киевскую_с": walks.loc[walks["kind"] == "Kx", "timeLoss"].mean() if len(walks) else np.nan,
+            "пешеход_вдоль_улиц_с": walks.loc[walks["kind"].str[1] == "a", "timeLoss"].mean() if len(walks) else np.nan,
             "проехало_машин": len(cars), "прошло_пешеходов": len(walks), "не_въехали": not_entered,
             "доля_на_Киевской": len(seen["Киевская"]) / max(1, len(seen["Киевская"]) + len(seen["Чуй"]))}
