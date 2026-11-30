@@ -126,7 +126,7 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line);
   <nav class="toc" aria-label="Разделы">
     <div class="row">
       <a href="#idea">Идея</a><a href="#s1">1. Данные</a><a href="#s3">2–3. Модель</a><a href="#s4">4. Алгоритмы</a>
-      <a href="#s5">5. Нейросеть</a><a href="#s6">6. Коридор</a><a href="#s7" id="toc7">7. Пешеходы</a><a href="#s8">8. Коридор + люди</a><a href="#outcome">Выводы</a><a href="#gloss">Словарь</a>
+      <a href="#s5">5. Нейросеть</a><a href="#s6">6. Коридор</a><a href="#s7" id="toc7">7. Пешеходы</a><a href="#s8">8. Коридор + люди</a><a href="#s9">9. Чуй + Киевская</a><a href="#outcome">Выводы</a><a href="#gloss">Словарь</a>
     </div>
   </nav>
 
@@ -365,6 +365,53 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line);
     </div>
   </section>
 
+  <section id="s9">
+    <div class="stage-head"><span class="eyebrow">Этап 9 · сеть из двух улиц</span><h2>Чуй и Киевская: у водителя появляется выбор</h2>
+      <p class="read muted">В 130 м южнее Чуй параллельно идёт ул. Киевская. По ней ходят около 20 автобусных маршрутов и троллейбус 66. Мы взяли участок от пр. Чынгыза Айтматова до ул. Ибраимова (около 2,4 км, 21 светофор) и дали части водителей «навигатор»: такая машина каждую минуту пересчитывает путь по текущим пробкам, как 2ГИС или Яндекс.</p></div>
+    <div class="two">
+      <div class="card">
+        <div class="controls" role="group" aria-label="Метрика сети"><span class="label">Показать:</span>
+          <button class="chip" data-m9="потери_машин_с" aria-pressed="true">Потери машин</button>
+          <button class="chip" data-m9="доля_на_Киевской" aria-pressed="false">Доля машин на Киевской</button></div>
+        <div class="chart-box"><canvas id="ch9"></canvas></div>
+        <p class="caption">По горизонтали доля водителей с навигатором. Час пик, модель откалибрована по времени всех маршрутов из данных tracking за 11 дней.</p>
+      </div>
+      <div class="card read" style="align-content:start">
+        <h3>Что получилось</h3>
+        <ul class="plain">
+          <li><b>Навигаторы помогают, но до определённой доли.</b> При обычных светофорах 30% водителей с навигатором снижают потери примерно на 20%. А 80% уже хуже: когда почти все одновременно видят «там свободно» и сворачивают на соседнюю улицу, там образуется пробка, и все так же дружно едут обратно.</li>
+          <li><b>Умные светофоры дают больше навигаторов:</b> Max-Pressure и actuated снижают потери примерно вдвое при любой доле навигаторов.</li>
+          <li><b>Светофоры перераспределяют поток.</b> С Max-Pressure больше машин выбирают Киевскую. Улучшая одну улицу, мы меняем нагрузку на соседнюю, поэтому оценивать умные светофоры в центре нужно на сети.</li>
+          <li>Техническая находка: на Киевской есть <b>встречная автобусная полоса</b>. Она отмечена в OpenStreetMap, но SUMO её не строит, поэтому мы добавили её вручную.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="two">
+      <div class="card">
+        <div class="controls" role="group" aria-label="Метрика сети с пешеходами"><span class="label">С пешеходами:</span>
+          <button class="chip" data-m9p="потери_машин_с" aria-pressed="true">Потери машин</button>
+          <button class="chip" data-m9p="пешеход_ожидание_с" aria-pressed="false">Ожидание пешехода</button>
+          <button class="chip" data-m9p="автобус_весь_участок_с" aria-pressed="false">Автобус</button></div>
+        <div class="chart-box"><canvas id="ch9p"></canvas></div>
+        <p class="caption">Те же улицы с тротуарами и переходами: 0 или 150 пешеходов в час на каждый маршрут у светофора, у 30% водителей навигатор.</p>
+      </div>
+      <div class="card read" style="align-content:start">
+        <h3>Пешеходы в сети</h3>
+        <ul class="plain">
+          <li>Фазы «пешеходам дойти» сами по себе отнимают время у машин, даже когда людей нет.</li>
+          <li>С пешеходами все адаптивные способы примерно равны: Max-Pressure около 313 с, actuated около 317 с, фиксированные светофоры 431 с.</li>
+          <li>Люди ждут около 30–33 с при любом способе. В отличие от коридора этапа 8 Max-Pressure их здесь не «обижает»: переходы короткие, а светофоров много.</li>
+          <li>Вывод: насколько пешеходы мешают умному светофору, зависит от места. Правило «какой алгоритм лучше» нельзя переносить с улицы на улицу без проверки.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Симуляция: центр сети с пешеходами, час пик</h3>
+      <img class="gif" src="network_peds.gif" alt="Анимация сети Чуй и Киевская с пешеходами: обычные светофоры, actuated и Max-Pressure на одних и тех же машинах и людях" loading="lazy">
+      <p class="caption">Сверху вниз: обычные светофоры, actuated, Max-Pressure. Вверху каждой полосы Чуй, внизу Киевская, жёлтым показана встречная автобусная полоса. Серые точки это идущие пешеходы, малиновые это ждущие. При обычных светофорах в среднем стоит вдвое больше машин, чем при Max-Pressure, а людей ждёт примерно столько же.</p>
+    </div>
+  </section>
+
   <section id="outcome">
     <div class="stage-head"><span class="eyebrow">Итог</span><h2>Что бы мы посоветовали для пр. Чуй</h2></div>
     <div class="card recs read">
@@ -592,6 +639,31 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line);
     }
   }
 
+  let m9 = "потери_машин_с";
+  function draw9() {
+    if (!D.stage9) { document.getElementById("s9").hidden = true; document.querySelector('a[href="#s9"]').hidden = true; return; }
+    const names = [["Фиксированный", "--c1"], ["Actuated", "--c4"], ["Max-Pressure", "--c5"]], nav = [0, 0.3, 0.8];
+    const k = m9 === "доля_на_Киевской" ? 100 : 1;
+    make("ch9", { type: "line", data: { labels: nav.map(n => `${n * 100}%`), datasets: names.map(([n, c]) => ({ label: n,
+      data: nav.map(v => { const r = D.stage9.find(x => x["способ"] === n && Math.abs(x["навигатор"] - v) < 1e-6); return r ? r[m9] * k : null; }),
+      borderColor: css(c), backgroundColor: css(c), borderWidth: 2.5, pointRadius: 5 })) },
+      options: baseOpts({ scales: { x: { title: { display: true, text: "водителей с навигатором", color: css("--muted") }, ticks: { color: css("--muted") }, grid: { color: css("--line") } },
+        y: { title: { display: true, text: m9 === "доля_на_Киевской" ? "% машин на Киевской" : "потери времени машины, с", color: css("--muted") },
+             ticks: { color: css("--muted") }, grid: { color: css("--line") }, beginAtZero: m9 !== "доля_на_Киевской" } } }) });
+  }
+
+  let m9p = "потери_машин_с";
+  function draw9p() {
+    if (!D.stage9_ped) return;
+    const names = [["Фиксированный", "--c1"], ["Actuated", "--c4"], ["Max-Pressure", "--c5"], ["Max-Pressure + гарантия 60 с", "--wait"]];
+    const lv = [0, 150];
+    make("ch9p", { type: "bar", data: { labels: lv.map(l => `${l} пеш./ч`), datasets: names.map(([n, c]) => ({ label: n,
+      data: lv.map(l => { const r = D.stage9_ped.find(x => x["пешеходов_на_маршрут"] === l && x["способ"] === n); return r ? r[m9p] : null; }),
+      backgroundColor: css(c) })) },
+      options: baseOpts({ plugins: { legend: { position: "bottom", labels: { color: css("--ink"), boxWidth: 10, font: { size: 11 } } } },
+        scales: { x: { ticks: { color: css("--muted") }, grid: { display: false } }, y: { ticks: { color: css("--muted") }, grid: { color: css("--line") }, beginAtZero: true } } }) });
+  }
+
   // ---------- Диаграмма время—путь ----------
   let tsCase = "none", tsLoad = "light";
   function drawTS() {
@@ -634,11 +706,13 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line);
   wire("data-s6", v => { s6scen = v; draw6(); });
   wire("data-m7", v => { m7 = v; draw7(); });
   wire("data-m8", v => { m8 = v; draw8(); });
+  wire("data-m9", v => { m9 = v; draw9(); });
+  wire("data-m9p", v => { m9p = v; draw9p(); });
   wire("data-ts", v => { tsCase = v; drawTS(); });
   wire("data-tsl", v => { tsLoad = v; drawTS(); });
 
   function drawAll() {   // каждый блок рисуется отдельно: ошибка в одном не ломает остальные
-    for (const f of [drawMap, drawHourly, drawCal, draw4, drawRL, draw6, draw7, draw8, drawTS]) {
+    for (const f of [drawMap, drawHourly, drawCal, draw4, drawRL, draw6, draw7, draw8, draw9, draw9p, drawTS]) {
       try { f(); } catch (e) { console.error(f.name, e); }
     }
   }

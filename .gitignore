@@ -30,3 +30,6 @@ stage9/runs/
 stage9/scratch/
 stage9/models/yolo11n.pt
 stage9/sumo/
+stage9/sumo/trip_*.xml
+stage9/sumo/osm_*.json
+stage9/sumo/trip_*.xml
