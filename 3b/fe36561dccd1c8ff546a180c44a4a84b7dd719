@@ -1,0 +1,24 @@
+report/report.html
+  s_8ee6f81a7b1093::t_d78b06b290ee78 113-118,141,473-524
+  s_8ee6f81a7b1093::t_9891a663800b86 525-526
+report/index.html
+  s_8ee6f81a7b1093::t_28edc15830d006 135
+  s_8ee6f81a7b1093::t_7e1932c3c451a4 467-520
+  s_8ee6f81a7b1093::t_a3ccc96f3bfe53 109-114
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3bfe36561dccd1c8ff546a180c44a4a84b7dd719",
+  "prompts": {},
+  "sessions": {
+    "s_8ee6f81a7b1093": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8df565f3-8c11-4ca3-a9dc-9046ef321486",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Aikol Koikelov <aikol.koikelov@railsware.com>"
+    }
+  }
+}
